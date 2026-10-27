@@ -1,0 +1,134 @@
+# Candidate house styles
+
+Status 2026-10-27. Draft for review. Each style is a coherent set of choices drawn from a source
+tradition, shown on the same four formulas so the differences are visible. Sources and the claim-level
+evidence are in `notation-survey.md`.
+
+Test formulas: (1) OLS estimator, (2) logistic regression log-likelihood, (3) average treatment effect with
+potential outcomes, (4) Bayesian posterior.
+
+## Structure decided 2026-10-27: Wikipedia base plus overrides
+
+Jeff's instruction: the core conventions start from Wikipedia's notation (MOS:MATH for typesetting, "Notation in
+probability and statistics" for symbols), then layer the project's decisions on top. Definitions use `=`, not
+`:=` or `≜` (Jeff's preference, matches MOS:MATH).
+
+**Taken from Wikipedia as is:** italic variables, upright standard and multi-letter functions, upright
+descriptive subscripts, `\operatorname` for new operators, uppercase italic sets, upright capital Greek,
+uppercase random variable with lowercase realization, `E[X]`, `var[X]`, `cov[X,Y]` with square brackets,
+`f` pdf/pmf and `F` cdf with subscripts (`f_X`, `F_X`), `X ⊥ Y | W`, Greek for population parameters, hat for an
+estimator, overbar for a sample mean, bold uppercase matrices, bold lowercase column vectors, **transpose as an
+upright capital T, `X^{\mathrm{T}}`** (MOS:MATH says "not italic T or ⊤"; no rationale given on the page or the
+talk page), `=` for definitions, no sentence starting with a symbol, words over ∀ ∃ ∈ in prose.
+
+**Overrides decided so far:** potential outcomes `Y_i(w)` with `W_i` and `Y_i = Y_i(W_i)`; Bayesian rules (below);
+MCMC letters `n`, `S`, `C`; Bertsekas, Halmos and Knuth process rules (notation table up front, no one-use
+symbols, one index base per document).
+
+**Conflicts between the Wikipedia base and earlier decisions: resolved by Jeff, 2026-10-27**
+- Density letter: `f_X` (pdf/pmf) and `F_X` (cdf) for sampling distributions, as in the Wikipedia base; `p` for
+  the Bayesian joint, prior and posterior (`p_Θ(θ)`, `p_{Θ|Y}(θ | y)`, `p_{Y,Θ}(y, θ)`). So the likelihood, a
+  sampling distribution of `Y` given `θ`, is `f_{Y|Θ}(y | θ)` when treated as a sampling model and `p` when it
+  is a factor in the Bayesian joint; say which in a sentence if both appear in one document.
+- Probability operator: `\Pr[·]` with square brackets (Wikipedia lists `P`, `ℙ`, `Pr` without choosing).
+- Variance and covariance: lowercase `var[X]`, `cov[X, Y]` as in Wikipedia (macros `\var`, `\cov`; `\E`
+  for expectation). The draft's `\Var` and `\Cov` are replaced.
+- The Wikipedia "statistics" and "critical values" sections are flagged on the page as uncited; accepted as
+  the base anyway.
+
+## Style A: ML-first (Goodfellow, Murphy)
+
+Bold lowercase vectors, bold uppercase matrices, plain lowercase for random variables (Murphy: uppercase
+"sometimes," but "we often ignore this distinction"). `N` examples and `D` features (Murphy); the
+Deep Learning book uses `m` and `n` instead. `^T` for transpose, hats for estimates, `p` for densities.
+
+1. $\hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$
+2. $\ell(\mathbf{w}) = \sum_{n=1}^{N} \big[y_n \log \sigma(\mathbf{w}^\top\mathbf{x}_n) + (1-y_n)\log(1-\sigma(\mathbf{w}^\top\mathbf{x}_n))\big]$
+3. ATE: awkward. Potential outcomes want capital `Y`, so this style borrows from C.
+4. $p(\boldsymbol{\theta}\mid\mathcal{D}) \propto p(\mathcal{D}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})$
+
+Strengths: matches what ML readers expect; clean with minibatches and gradients.
+Weaknesses: no good place for random vs fixed; `D` collides with dimension and dataset; `I(x)` indicator
+(Murphy) clashes with identity and information.
+
+## Style B: econometrics-first (Hansen, Abadir-Magnus)
+
+Matrices bold uppercase, vectors lowercase (italic or bold italic). Greek for parameters, `E`, `var`, `plim`
+as roman operators. Prime for transpose in Abadir-Magnus; most textbooks also use `'`. `n` observations,
+`k` regressors. Uppercase for random variables is explicitly given up (matrices win).
+
+1. $\hat{\boldsymbol\beta} = (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}$
+2. $\ell(\boldsymbol\beta) = \sum_{i=1}^{n}\big[y_i\log\Lambda(\mathbf{x}_i'\boldsymbol\beta) + (1-y_i)\log(1-\Lambda(\mathbf{x}_i'\boldsymbol\beta))\big]$
+3. $\tau = \mathrm{E}[y_i(1) - y_i(0)]$, observed $y_i = w_i y_i(1) + (1-w_i)y_i(0)$
+4. $\pi(\boldsymbol\beta\mid\mathbf{y}) \propto L(\boldsymbol\beta;\mathbf{y})\,\pi(\boldsymbol\beta)$
+
+Strengths: precise about estimator vs estimate, sample vs population (`var` vs `\widehat{var}`),
+asymptotics (`O_p`, `\to_d`). Weaknesses: lowercase random variables confuse statisticians; the prime for
+transpose clashes with derivatives.
+
+## Style C: causal / experimentation hybrid (proposed default)
+
+Chosen for work that mixes potential outcomes, estimation theory and ML models.
+
+- Scalar random variables uppercase (`Y_i`, `W_i`, `X_i`), realizations lowercase (`y`, `w`, `x`).
+- Bold marks dimension, not randomness: bold lowercase vector, bold uppercase matrix. A random vector is
+  bold uppercase `\mathbf{X}_i` only when it is a vector; say "random" in words if it matters.
+- Roman operators `\E[·]`, `\var[·]`, `\cov[·,·]`, `\Pr[·]`; upright `^{\mathrm{T}}` for transpose (Wikipedia base);
+  `'` reserved for derivatives.
+- Hat = estimator or estimate, tilde = second estimator or a draw; population quantity is unmarked.
+- `n` units, `k` or `p` covariates (pick one per document); `i` indexes units, `t` time, `j` covariates.
+
+1. $\hat{\boldsymbol\beta} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{Y}$
+2. $\ell(\boldsymbol\beta) = \sum_{i=1}^{n}\big[Y_i\log\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta) + (1-Y_i)\log(1-\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta))\big]$
+3. $\tau = \E[Y_i(1) - Y_i(0)]$, observed $Y_i = Y_i(W_i) = W_i\,Y_i(1) + (1-W_i)\,Y_i(0)$ (decided: Imbens-Rubin
+   function form `Y_i(w)`, `W_i` the realized assignment; no `do(·)` in the same document)
+4. $p(\boldsymbol\theta\mid\mathbf{y}) \propto p(\mathbf{y}\mid\boldsymbol\theta)\,p(\boldsymbol\theta)$
+
+Strengths: potential outcomes and estimators read naturally; no transpose/derivative clash.
+Weaknesses: a random matrix and a fixed matrix look alike (Hansen's complaint); needs a one-line
+statement at the top of each document.
+
+### Bayesian rules within Style C (agreed with Jeff, 2026-10-27)
+
+- Parameter: lowercase `θ`, with one sentence saying it is treated as random in a Bayesian model. Capital `Θ`
+  only where a random parameter must be told from its value (an expectation, `p_Θ(θ)`).
+- Data: `y`, with `Y` when the sampling distribution matters. Dataset letter `𝒟` only in ML-profile
+  documents; otherwise `y`.
+- Densities: `p_{Y|Θ}(y | θ)`, `p_Θ(θ)`, `p_{Θ|Y}(θ | y)`; the shorthand `p(y | θ)`, `p(θ)`, `p(θ | y)` is allowed
+  when nothing needs a random variable told from its value.
+- Distribution statements and names: `Y ∼ Normal(μ, σ)` read "is distributed as"; distribution names in roman.
+- Predictive draws: `Y^{rep}` (replicated data) or `Y_{new}`; do not use a tilde, which stays for `∼`.
+- MCMC: `n` observations, `S` draws, `C` chains, draw `s` of chain `c` written `θ_c^{(s)}`; never reuse `N`
+  for draws. When quoting Stan's own `M`/`N`, say so.
+
+## Style D: Bayesian / Stan (Gelman): ALLOWED WHERE IT AGREES WITH THE REST
+
+Decision from Jeff (2026-10-27, revised): BDA notation is acceptable when it aligns with the other notation in
+the house style; it is not a standalone style and not banned. Concretely: the `p(y | θ)` shorthand and `y ~
+normal(μ, σ)` are fine in applied modeling where nothing else in the document needs a random variable and its
+value told apart. Where both appear in one formula (expectations, covariance definitions, change of
+variables), use Style C's capitals and subscripted densities, `p_Y(y | θ)`, as Carpenter and the Stan
+Functions Reference do. Rule of thumb: BDA shorthand is an abbreviation of Style C, never a different system.
+
+One letter for a variable and its random version, `p(·)` for every density with arguments identifying it
+(Gelman, via Cook's summary; not read in the book). Tilde for posterior predictive draws.
+
+1. $\hat{\boldsymbol\beta}$ is rarely used; the posterior is the answer.
+4. $p(\theta\mid y) \propto p(y\mid\theta)\,p(\theta)$, predictive $p(\tilde y\mid y)=\int p(\tilde y\mid\theta)p(\theta\mid y)\,d\theta$
+
+Strengths: least clutter, matches Stan code (`y ~ normal(mu, sigma)`). Weaknesses: cdfs and
+transformations need subscripts; clashes with Style C's use of tilde for a second estimator.
+
+## Choosing
+
+The choice is C as the default plus, at most, an ML profile (A's `N`/`D` and Murphy's `\mathcal{D}` in
+ML-only documents). D survives as permitted shorthand inside C, not as a separate profile. Capitals for random
+variables are supported by Hernán-Robins, Bertsekas, Carpenter, the Stan Functions Reference and Murphy's
+appendix. Still open: the sample-size letters, the indicator, the potential-outcome notation, and whether the
+ML profile is worth keeping (see survey section 5).
+
+## Plan for a skill
+
+One notation table per style as data, a shared macro preamble (`\E`, `\var`, `\cov`, `\Pr`, upright-T transpose, `\mathrm{d}`),
+and a checker for the common failures: `i` used as both imaginary unit and index, prime used for both
+transpose and derivative, undefined symbols, mixed `X'` and `X^{\mathrm{T}}`.
