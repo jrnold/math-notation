@@ -1,7 +1,7 @@
 # Color-coded equations: rules
 
 Evidence grades follow the tech-writing house style: **E** empirical, **C** consensus or a standard, **P** Jeff's
-preference. Research and sources: `~/jrnold-projects/math-notation/docs/notes/color-equations.md`.
+preference. Research and sources: `docs/notes/color-equations.md` in this repo.
 
 ## When to use color
 

@@ -162,5 +162,5 @@ extension (`filters: [notation]`, `notation-profile: ml`), `jrnotation.sty` (`[m
 MathJax preambles. `\ind` was added the same day. Still to build: the notation table and
 the checker.
 
-The skill lives in `math-notation-plugin` in `~/jrnold-plugin-marketplace` (branch `math-notation-plugin`). Its
+The skill lives in this repo's plugin (`skills/`, `tools/`). Its
 first part, color-coded equations, is built: see `color-equations.md`.

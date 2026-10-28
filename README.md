@@ -1,14 +1,25 @@
-# math-notation-plugin
+# math-notation
 
-Tools for Jeff's math notation house style: macro preambles for the house style and its ML profile, and
-color-coded equations (one equation, a few colored terms, and a sentence that names each term in the same color).
+Jeff's math notation house style for statistics, ML and econometrics: the research behind it, and a Claude Code
+plugin with macro preambles for the house style and its ML profile, and color-coded equations (one equation, a few
+colored terms, and a sentence that names each term in the same color). The repo is its own plugin marketplace.
 
+Moved here 2026-10-28 from `jrnold/projects` (`math-notation/`) and `jrnold-plugin-marketplace`
+(`plugins/math-notation-plugin`); both histories are merged in.
+
+## Install
+
+```text
+/plugin marketplace add jrnold/math-notation
+/plugin install math-notation-plugin@math-notation
 ```
-/plugin install math-notation-plugin@jrnold-plugin-marketplace
-```
+
+`jrnold-plugin-marketplace` also lists it, so `/plugin install math-notation-plugin@jrnold-plugin-marketplace` works
+too. For development, load it from a checkout: `claude --plugin-dir ~/math-notation`.
 
 | Component | What it does |
 |---|---|
+| `docs/notes/` | Research and decisions: `notation-survey.md` (sources), `candidate-styles.md` (the styles and every decision), `color-equations.md` (color-coding research). |
 | `references/color-equations.md` | The rules (CE1 to CE6), the palette, and a review checklist. |
 | `skills/color-equations` | Plans, marks up, renders and checks colored equations; or reviews them. |
 | `tools/colorterms/_extensions/colorterms/` | Quarto extension and Pandoc Lua filter: `\term{key}{...}` in math and `[text]{term=key}` in prose, for HTML (MathJax or KaTeX), PDF and Typst. `palette.json` is the palette's source of truth. |
@@ -21,7 +32,7 @@ color-coded equations (one equation, a few colored terms, and a sentence that na
 | `tools/notation/obsidian/` | Generated preambles for Obsidian's Extended MathJax plugin (`preamble.sty`, `preamble-ml.sty`). |
 | `tools/notation/build.py` | Regenerates the `.sty` and Obsidian preambles from `macros.json` (`--check` to test). |
 
-Research behind the rules is in `~/jrnold-projects/math-notation/docs/notes/color-equations.md`.
+Research behind the color rules is in `docs/notes/color-equations.md`.
 
 ## Quick start
 
@@ -40,7 +51,7 @@ quarto render $CT/examples/dft.qmd                 # after installing the extens
 Styles have names, not letters: the **house style** is the default; the **ML profile** adds Murphy's `N`, `D` and
 `\D` for ML-only documents; the **Bayesian shorthand** (BDA's `p(y | θ)`) is allowed inside the house style and
 needs no macros. The **ML textbook** and **econometrics textbook** styles were rejected candidates and have no
-preamble. Rationale: `~/jrnold-projects/math-notation/docs/notes/candidate-styles.md`.
+preamble. Rationale: `docs/notes/candidate-styles.md`.
 
 | Target | Setup |
 |---|---|

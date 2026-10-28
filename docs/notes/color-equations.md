@@ -12,8 +12,7 @@ meaning across the equation, prose and figures, and never let color be the only 
 improves learning is thin and mostly self-reported, so treat this as an expository device for blog posts, slides
 and teaching notes, not a requirement for papers.
 
-Tooling for all of this is the `color-equations` skill in `math-notation-plugin`
-(`~/jrnold-plugin-marketplace/plugins/math-notation-plugin`, branch `math-notation-plugin`).
+Tooling for all of this is the `color-equations` skill in this repo (`skills/color-equations/`, `tools/colorterms/`).
 
 ## 1. The pattern and where it came from
 
@@ -135,7 +134,7 @@ three and from black. A fifth color could not be added without some pair collidi
 
 ## 6. Tools
 
-All in `math-notation-plugin/tools/colorterms/`. One spec format serves every target:
+All in `tools/colorterms/`. One spec format serves every target:
 
 ```yaml
 colorterms:
