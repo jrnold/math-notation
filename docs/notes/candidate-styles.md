@@ -31,6 +31,7 @@ MCMC letters `n`, `S`, `C`; Bertsekas, Halmos and Knuth process rules (notation 
 symbols, one index base per document).
 
 **Conflicts between the Wikipedia base and earlier decisions: resolved by Jeff, 2026-10-27**
+
 - Density letter: `f_X` (pdf/pmf) and `F_X` (cdf) for sampling distributions, as in the Wikipedia base; `p` for
   the Bayesian joint, prior and posterior (`p_Θ(θ)`, `p_{Θ|Y}(θ | y)`, `p_{Y,Θ}(y, θ)`). So the likelihood, a
   sampling distribution of `Y` given `θ`, is `f_{Y|Θ}(y | θ)` when treated as a sampling model and `p` when it

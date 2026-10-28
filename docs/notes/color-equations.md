@@ -119,12 +119,12 @@ pair is at least 0.06 apart in OKLab under normal vision and under simulated pro
 tritanopia (Machado, Oliveira and Fernandes 2009 matrices). Each is also distinct from black and near-white
 body text.
 
-| Name | Light (on white) | Dark (on #222) |
-|---|---|---|
-| blue | `#0072B2`, 5.2:1 | `#56B4E9`, 6.9:1 |
-| vermilion | `#C24E00`, 4.8:1 | `#F28A4B`, 6.4:1 |
-| green | `#005C3A`, 8.1:1 | `#7BE098`, 9.8:1 |
-| purple | `#A23F80`, 5.9:1 | `#E08FC0`, 6.7:1 |
+  | Name      | Light (on white) | Dark (on #222)   |
+  | --------- | ---------------- | ---------------- |
+  | blue      | `#0072B2`, 5.2:1 | `#56B4E9`, 6.9:1 |
+  | vermilion | `#C24E00`, 4.8:1 | `#F28A4B`, 6.4:1 |
+  | green     | `#005C3A`, 8.1:1 | `#7BE098`, 9.8:1 |
+  | purple    | `#A23F80`, 5.9:1 | `#E08FC0`, 6.7:1 |
 
 How it was chosen: Okabe-Ito blue passes as is. Vermilion and reddish purple were darkened until they reached
 4.5:1. Okabe-Ito orange was dropped because, once darkened, it is indistinguishable from vermilion under every
@@ -144,15 +144,15 @@ colorterms:
 
 In math, `\term{energy}{X_k}`. In prose, `[energy]{term=energy}`.
 
-| Target | Tool | What it produces |
-|---|---|---|
-| Quarto HTML (MathJax) | `colorterms` Quarto extension (Lua filter) | `\class` plus CSS, dark-mode variants, hover labels on math and prose |
-| Quarto HTML (KaTeX) | same | `{\color{#hex}...}`; light colors only, since KaTeX drops `\class` unless trusted |
-| Quarto PDF | same | `\definecolor` in the header, `\term`, `\termtext` macros |
-| Quarto Typst | same | colored prose; math uncolored (Typst math has no `\color`) |
-| Plain LaTeX | `colorterms.sty` | `\defterm`, `\term`, `\termtext`, `[monochrome]` option; colors usable in `annotate-equations` |
-| Obsidian, GitHub | `colorterms.py expand` | rewrites to `{\color{#hex}...}`; prose as HTML spans (Obsidian) or inline math (GitHub strips styles) |
-| Any | `colorterms.py check` | contrast and color-vision report for a spec |
+  | Target                | Tool                                       | What it produces                                                                                      |
+  | --------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+  | Quarto HTML (MathJax) | `colorterms` Quarto extension (Lua filter) | `\class` plus CSS, dark-mode variants, hover labels on math and prose                                 |
+  | Quarto HTML (KaTeX)   | same                                       | `{\color{#hex}...}`; light colors only, since KaTeX drops `\class` unless trusted                     |
+  | Quarto PDF            | same                                       | `\definecolor` in the header, `\term`, `\termtext` macros                                             |
+  | Quarto Typst          | same                                       | colored prose; math uncolored (Typst math has no `\color`)                                            |
+  | Plain LaTeX           | `colorterms.sty`                           | `\defterm`, `\term`, `\termtext`, `[monochrome]` option; colors usable in `annotate-equations`        |
+  | Obsidian, GitHub      | `colorterms.py expand`                     | rewrites to `{\color{#hex}...}`; prose as HTML spans (Obsidian) or inline math (GitHub strips styles) |
+  | Any                   | `colorterms.py check`                      | contrast and color-vision report for a spec                                                           |
 
 A legend (`::: colorterms-legend`) lists swatches with labels. `colorterms-mode: monochrome` drops all color,
 for checking CE3.
@@ -169,14 +169,24 @@ README) are in the vault `Clippings/`, added 2026-10-28.
 - Riffle, S. (2011). "Understanding the Fourier transform." #AltDevBlogADay. Wayback: https://web.archive.org/web/20120418231513/http://www.altdevblogaday.com/2011/05/17/understanding-the-fourier-transform/
 
 - Adereth, M. (2013). "Colorful Equations with MathJax." https://adereth.github.io/blog/2013/11/27/colorful-equations/
+
 - Azad, K. "Colorized Math Equations." https://betterexplained.com/articles/colorized-math-equations/
+
 - Math for Love (2011). "Use color." https://mathforlove.com/2011/10/use-color/
+
 - Patel, A. (2019, updated 2025). "Equation formatting." https://www.redblobgames.com/x/1913-equation-formatting/
+
 - Migdał, P. equations-explained-colorfully. https://github.com/stared/equations-explained-colorfully
+
 - John, S. T. annotate-equations (CTAN). https://ctan.org/pkg/annotate-equations
+
 - Head, A., Xie, A., and Hearst, M. A. (2022). CHI 2022, 491:1-491:18. doi:10.1145/3491102.3501932
+
 - Dillon Thomas, B. S., Carr, S., and Guo, S. (2024). arXiv:2411.14605
+
 - Reisslein, Johnson, and Reisslein (2015). IEEE Trans. Educ. 58:7-14. doi:10.1109/TE.2014.2312674
+
 - "Accessibility for the Working Mathematician." arXiv:2505.22667
+
 - Machado, G. M., Oliveira, M. M., and Fernandes, L. A. F. (2009). "A physiologically-based model for
   simulation of color vision deficiency." IEEE TVCG 15(6):1291-1298.

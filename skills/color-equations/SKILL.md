@@ -53,13 +53,13 @@ at that frequency and [average]{term=average} the points along the path.
 
 Then set up the target:
 
-| Target | Setup |
-|---|---|
-| Quarto (HTML, PDF, Typst) | `colorterms.py install quarto <project dir>`, then add `filters: [colorterms]` and the `colorterms:` spec to the front matter (or `_quarto.yml`). Optional `::: colorterms-legend` / `:::` block for a swatch legend. With `html-math-method: katex`, colors work but without dark-mode variants. Typst colors prose only. |
-| Plain Pandoc | `pandoc doc.md --lua-filter <ext dir>/colorterms.lua ...` |
-| LaTeX | `colorterms.py install latex <dir>`, then put the output of `colorterms.py latex <spec>` in the preamble. Macros: `\defterm{key}{ct-blue}` or `\defterm[HTML]{key}{C24E00}`, `\term{key}{math}`, `\termtext{key}{text}`. Each color is also `term-<key>`, so `annotate-equations` can use it: `\eqnmarkbox[term-energy]{n1}{X_k}`. |
-| Obsidian | Keep the source with the spec, and write a rendered copy: `colorterms.py expand note.src.md -o note.md` (prose becomes HTML spans). |
-| GitHub Markdown | `colorterms.py expand doc.src.md --prose math -o doc.md`. GitHub strips `style` attributes, so prose colors become inline math. |
+  | Target                    | Setup                                                                                                                                                                                                                                                                                                                              |
+  | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Quarto (HTML, PDF, Typst) | `colorterms.py install quarto <project dir>`, then add `filters: [colorterms]` and the `colorterms:` spec to the front matter (or `_quarto.yml`). Optional `::: colorterms-legend` / `:::` block for a swatch legend. With `html-math-method: katex`, colors work but without dark-mode variants. Typst colors prose only.         |
+  | Plain Pandoc              | `pandoc doc.md --lua-filter <ext dir>/colorterms.lua ...`                                                                                                                                                                                                                                                                          |
+  | LaTeX                     | `colorterms.py install latex <dir>`, then put the output of `colorterms.py latex <spec>` in the preamble. Macros: `\defterm{key}{ct-blue}` or `\defterm[HTML]{key}{C24E00}`, `\term{key}{math}`, `\termtext{key}{text}`. Each color is also `term-<key>`, so `annotate-equations` can use it: `\eqnmarkbox[term-energy]{n1}{X_k}`. |
+  | Obsidian                  | Keep the source with the spec, and write a rendered copy: `colorterms.py expand note.src.md -o note.md` (prose becomes HTML spans).                                                                                                                                                                                                |
+  | GitHub Markdown           | `colorterms.py expand doc.src.md --prose math -o doc.md`. GitHub strips `style` attributes, so prose colors become inline math.                                                                                                                                                                                                    |
 
 For Obsidian and GitHub, say which file is the source; edits to the expanded copy are lost on the next expand.
 

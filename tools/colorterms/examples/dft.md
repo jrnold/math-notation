@@ -1,9 +1,9 @@
 ---
 colorterms:
-  energy: {color: blue, label: "energy at frequency k"}
-  spin: {color: vermilion, label: "spin around the circle"}
-  signal: {color: green, label: "the signal"}
-  average: {color: purple, label: "average over the points"}
+  energy: { color: blue, label: "energy at frequency k" }
+  spin: { color: vermilion, label: "spin around the circle" }
+  signal: { color: green, label: "the signal" }
+  average: { color: purple, label: "average over the points" }
 ---
 
 $$

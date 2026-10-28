@@ -75,6 +75,7 @@ Searched `~/.claude/skills`, `~/.claude/plugins`, `~/jrnold-plugin-marketplace` 
 
 Xu, Luo, Ma and Zhang, published under the Beijing Academy of Artificial Intelligence name; CTAN package
 `mlmath` ships macros. Covers datasets, losses, activations, networks, complexity, training. Free proposal.
+
 - Dataset `S = {z_i} = {(x_i, y_i)}`, `n` samples, `d` input dimension, `d_o` output dimension.
 - `\bm` bold for vectors; calligraphic for sets (`\mathcal{X}`, `\mathcal{Y}`, `\mathcal{H}`, `\mathcal{D}`).
   Parameters `θ` are bold even though called "a set of parameters".
@@ -111,14 +112,15 @@ shorthand `p(y | θ)` is allowed as an abbreviation when no ambiguity arises.
 Jeff flagged that causal notation has several incompatible styles. Compared on one idea (the outcome of unit
 `i` had it received treatment `w`):
 
-| Style | Writing | Observed outcome | Source | Status |
-|---|---|---|---|---|
-| Function-of-treatment | `Y_i(w)`, `Y_i(0)`, `Y_i(1)` | `Y_i^{obs} = Y_i(W_i)`; missing `Y_i^{mis} = Y_i(1 − W_i)` | Imbens and Rubin (2015), §1.7 | checked in the book |
-| Superscript | `Y^{a}`, `Y^{a=1}`, `Y_i^{a}` | `Y` (consistency: `Y = Y^{A}`) | Hernán and Robins | checked in the book |
-| Subscript on treatment | `Y_{1i}`, `Y_{0i}` (or `Y_{x}(u)` in Pearl) | `Y_i = Y_{0i} + (Y_{1i} − Y_{0i}) D_i` | Angrist and Pischke (unit/treatment order), Pearl (`Y_x(u)`, `do(x)`) | Pearl seen secondhand; Angrist-Pischke from memory, **unchecked** |
-| Panel / SCM | `Y_{it}^{N}`, `Y_{it}^{I}` (never treated vs treated) | `Y_{it}` | Abadie et al. | from memory, **unchecked** |
+  | Style                  | Writing                                               | Observed outcome                                           | Source                                                                | Status                                                            |
+  | ---------------------- | ----------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+  | Function-of-treatment  | `Y_i(w)`, `Y_i(0)`, `Y_i(1)`                          | `Y_i^{obs} = Y_i(W_i)`; missing `Y_i^{mis} = Y_i(1 − W_i)` | Imbens and Rubin (2015), §1.7                                         | checked in the book                                               |
+  | Superscript            | `Y^{a}`, `Y^{a=1}`, `Y_i^{a}`                         | `Y` (consistency: `Y = Y^{A}`)                             | Hernán and Robins                                                     | checked in the book                                               |
+  | Subscript on treatment | `Y_{1i}`, `Y_{0i}` (or `Y_{x}(u)` in Pearl)           | `Y_i = Y_{0i} + (Y_{1i} − Y_{0i}) D_i`                     | Angrist and Pischke (unit/treatment order), Pearl (`Y_x(u)`, `do(x)`) | Pearl seen secondhand; Angrist-Pischke from memory, **unchecked** |
+  | Panel / SCM            | `Y_{it}^{N}`, `Y_{it}^{I}` (never treated vs treated) | `Y_{it}`                                                   | Abadie et al.                                                         | from memory, **unchecked**                                        |
 
 Differences that matter for a house style:
+
 - Imbens-Rubin warn against "observed-value" notation, keeping only `(W_i, Y_i^{obs})`, because it "confuses the
   objects of inference and the assignment mechanism." Their `E_sp[·]` marks the super-population.
 - Hernán-Robins use a superscript, which collides with other superscript uses in this house style: ML layer
@@ -141,6 +143,7 @@ analyst chooses, and do not write `do(·)` in the same document.
 
 Read Appendix A ("Definitions") and the course Q&A 2 and Q&A 1 notation sections. Licence: CC BY-NC-SA 4.0
 (chapters). The book has no separate notation chapter; its precision is in what the readers caught.
+
 - Conventions: LM `P_θ(x_t | x_{<t})`, policy `π_θ(a | s)`, prompt `x`, completion `y`, chosen/rejected
   `y_c`, `y_r`, preference `y_c ≻ y_r`, `D_KL(P ‖ Q)`, reference model `π_ref`, loss `L_LM(θ)`.
   Policy-conditioned values are `V^π, A^π, Q^π`; sampling from the policy-induced state distribution is
@@ -169,6 +172,7 @@ Three pages: Manual of Style/Mathematics (MOS:MATH, a typesetting rulebook for e
 probability and statistics," and "Mathematical notation."
 
 **MOS:MATH rules that match decisions already made**
+
 - Italic for variables; upright for standard functions and multi-letter function names ("always in an upright
   font"); descriptive subscripts upright, variable subscripts italic (`x_{\text{ref}}` vs `x_i`).
 - Use `\operatorname` for operator names with no predefined macro (correct spacing; `\rm` is not).
@@ -183,6 +187,7 @@ probability and statistics," and "Mathematical notation."
 - Number sets bold or blackboard bold, consistent within an article; use `\mathbb{R}`, not the Unicode ℝ.
 
 **Where MOS:MATH disagrees with the house style so far**
+
 - **Transpose.** MOS:MATH: superscript non-italic capital **T** (`X^{\mathrm{T}}`), "not italic T or ⊤." The
   house draft says `^\top` (which prints ⊤). Murphy writes `X^T`, the Deep Learning book `A^⊤`, Abadir-Magnus
   a prime. ISO 80000-2 is also upright. Decision for Jeff: `^\top` or `^{\mathsf{T}}`.
@@ -212,6 +217,7 @@ convention choices. The one actionable disagreement is the transpose symbol.
 ## 3c. Writing advice on notation
 
 Halmos, "How to write mathematics" (L'Enseignement Mathématique 16, 1970; read in full from a PDF) [checked]:
+
 - §5 "Think about the alphabet": design the notation before drafting, in tables of alphabets and fonts for
   every object (spaces, groups, vectors, functions, measures). "Ad hoc decisions about notation, made
   mid-sentence in the heat of composition, are almost certain to result in bad notation."
@@ -230,6 +236,7 @@ no letter reused for a different role within a document. Knuth, "Two notes on no
 third option beside Murphy's `I(x)` and Abadir-Magnus's `1_K`.
 
 Notation discussions in statistics [partly checked]:
+
 - Oh, *An Introduction to Modern Statistical Learning* (arXiv 2207.10185), §1.1 [checked]: argues `p_X(x)` mixes
   function and value, rejects the dotted `p_X(·)` as noise that fails for variables outside the argument list,
   and proposes coloring universally quantified function arguments. Capitals for random variables, bold italic
@@ -266,6 +273,7 @@ Notation discussions in statistics [partly checked]:
 ## 4. Gaps in this survey
 
 Not read yet; do these before finalizing:
+
 - Wasserman, *All of Statistics* and Imbens and Rubin's notation chapter: the book text was not reachable
   (excerpt and lecture-note PDFs came back unreadable or were not the book). Needs a library copy or the PDF.
 - Stan: the manual index pages have no notation section; the relevant page is "Conventions for Probability
