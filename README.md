@@ -15,7 +15,7 @@ Moved here 2026-10-28 from `jrnold/projects` (`math-notation/`) and `jrnold-plug
 ```
 
 `jrnold-plugin-marketplace` also lists it, so `/plugin install math-notation-plugin@jrnold-plugin-marketplace` works
-too. For development, load it from a checkout: `claude --plugin-dir ~/math-notation`.
+too. For development, load it from a checkout: `claude --plugin-dir ~/code/math-notation`.
 
   | Component                                         | What it does                                                                                                                                                                                    |
   | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
