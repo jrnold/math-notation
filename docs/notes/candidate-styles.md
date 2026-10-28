@@ -143,8 +143,28 @@ convention. The experiment has "a finite population of size *N*", with `N_t` tre
 and the finite-sample estimand is `τ_fs`. In section 6.7 the superpopulation has size `N_sp`, the experiment is a
 "finite sample of size *N*" drawn from it, and the superpopulation estimand is `τ_sp`. So Imbens and Rubin always
 use `N` for the units analyzed and mark the larger population with a subscript. The house rule follows survey
-sampling instead (Cochran: `N` population, `n` sample). When quoting Imbens and Rubin, say so, or translate their
-`N`, `N_t`, `N_c`, `N_sp` to `n`, `n_1`, `n_0`, `N`.
+sampling instead (Cochran: `N` population, `n` sample).
+
+**Confirmed 2026-10-28 (Jeff): keep the house rule despite Imbens and Rubin.** Reasons: fixed counts are lowercase and
+capitals mean random variables, so a fixed experiment size `N` would be the one non-random capital; sequential tests
+need capital `N` for a random sample size; the ML profile already uses `N` for examples; the survey convention is the
+more widely recognized one and keeps the finite population correction `(1 - n/N)` readable.
+
+When quoting or adapting Imbens and Rubin, translate:
+
+  | Imbens and Rubin | House style | Meaning                                                |
+  | ---------------- | ----------- | ------------------------------------------------------ |
+  | `N`              | `n`         | units in the experiment                                |
+  | `N_t`            | `n_1`       | treated units (`W_i = 1`)                              |
+  | `N_c`            | `n_0`       | control units (`W_i = 0`)                              |
+  | `N_sp`           | `N`         | finite (super)population size, when a document has one |
+
+Flag the difference once in any document that cites them: "Unlike Imbens and Rubin, `n` is the number of units and
+`N` a finite population size."
+
+Refinement: `N` may mean a finite population size or a random sample size, never both in one document. If a
+document needs both, the population keeps `N` and the random sample size gets another symbol, for example `T` for
+a stopping time.
 
 **Decided 2026-10-28 (Jeff): indicator.** Blackboard 1 via the macro `\ind`, written `\ind\{W_i = 1\}`. Rejected:
 `\mathbf{1}` (clashes with the vector of ones), `I(·)` (Fisher information, identity), the Iverson bracket `[A]`
