@@ -65,11 +65,24 @@ run `python3 tools/notation/build.py`, and run the tests.
 ## Tests
 
 ```bash
-uv run --with pytest --with pyyaml pytest -q tests
+uv run pytest -q
 ```
 
 The filter tests need `pandoc`, the render test needs `quarto`, and the package tests need `pdflatex`; each is
 skipped if missing.
+
+## Lint
+
+The repo follows Jeff's lint baseline (prek hooks: ruff, ty, deptry, StyLua, luacheck, panache,
+`claude plugin validate`, typos, gitleaks). Commits to `main` are blocked, so work on a branch.
+
+```bash
+just setup   # install the git hooks (once per clone)
+just lint    # every hook, including the pre-push ones
+just fix     # formatters and safe fixes
+```
+
+`luacheck` comes from Homebrew. CI skips it and `claude plugin validate`.
 
 ## Gotchas
 
