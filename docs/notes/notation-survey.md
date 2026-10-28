@@ -291,7 +291,7 @@ Aimed at mixed stats / ML / econ / causal / experimentation work.
    transpose; `=` for definitions.) Original draft: `\Pr`, `\E`, `\Var`, `\Cov` as roman operators; `\mathcal{N}` for the normal. Write
    `p_X(x)` when the variable is ambiguous and `p(x)` otherwise.
 4. **Estimators.** Hat for estimator or estimate, tilde only for a second estimator or draw; population
-   quantities Greek or unmarked. Sample size `n`, regressors `k` or `p` (pick one), indices run to their
+   quantities Greek or unmarked. Sample size `n`, regressors `p` (decided 2026-10-28; ML profile `N`, `D`), indices run to their
    capital letter.
 5. **Operators and constants.** Roman `\mathrm{d}`, `\mathrm{e}`, `\mathrm{i}` via macros; `\DeclareMathOperator`
    for everything else. Transpose `^\top`, never prime. Derivative `f'(x)` allowed only when no transposes appear.

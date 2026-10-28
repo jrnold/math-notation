@@ -81,7 +81,8 @@ Chosen for work that mixes potential outcomes, estimation theory and ML models.
 - Roman operators `\E[·]`, `\var[·]`, `\cov[·,·]`, `\Pr[·]`; upright `^{\mathrm{T}}` for transpose (Wikipedia base);
   `'` reserved for derivatives.
 - Hat = estimator or estimate, tilde = second estimator or a draw; population quantity is unmarked.
-- `n` units, `k` or `p` covariates (pick one per document); `i` indexes units, `t` time, `j` covariates.
+- `n` units, `p` covariates (decided 2026-10-28); `i` indexes units, `t` time, `j` covariates. `k` stays free for
+  indices and cluster counts. The ML profile uses Murphy's `N` examples and `D` features instead.
 
 1. $\hat{\boldsymbol\beta} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{Y}$
 2. $\ell(\boldsymbol\beta) = \sum_{i=1}^{n}\big[Y_i\log\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta) + (1-Y_i)\log(1-\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta))\big]$
@@ -129,7 +130,10 @@ transformations need subscripts; clashes with the house style's use of tilde for
 The choice is the house style as the default plus an ML profile (the ML textbook style's `N`/`D` and Murphy's `\mathcal{D}` in ML-only
 documents). **Decided 2026-10-28 (Jeff): keep the ML profile.** The Bayesian shorthand survives as permitted shorthand inside the house style, not as a separate profile. Capitals for random
 variables are supported by Hernán-Robins, Bertsekas, Carpenter, the Stan Functions Reference and Murphy's
-appendix. Still open: the sample-size letters outside MCMC (core and ML profile) and the indicator (see survey
+appendix. **Decided 2026-10-28 (Jeff): sample-size letters.** House style: `n` observations or units, `p` covariates. ML
+profile: `N` examples, `D` features, with calligraphic `\mathcal{D}` for the dataset. MCMC (unchanged): `n`, `S`
+draws, `C` chains. Not yet decided: whether capital `N` may mean a finite population size in causal work, with
+`n` the sample. Still open: the indicator (see survey
 section 5). The potential-outcome notation was decided 2026-10-27 (house style, item 3).
 
 ## Plan for a skill
