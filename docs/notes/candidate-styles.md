@@ -4,6 +4,11 @@ Status 2026-10-27. Draft for review. Each style is a coherent set of choices dra
 tradition, shown on the same four formulas so the differences are visible. Sources and the claim-level
 evidence are in `notation-survey.md`.
 
+Names (2026-10-28): the styles were lettered A to D; they now have names. The house style is the default, the ML
+profile is a variant of it for ML-only documents, the Bayesian shorthand is an abbreviation allowed inside it, and the
+ML textbook and econometrics textbook styles are rejected candidates kept for reference. In code the profiles are
+`house` and `ml`.
+
 Test formulas: (1) OLS estimator, (2) logistic regression log-likelihood, (3) average treatment effect with
 potential outcomes, (4) Bayesian posterior.
 
@@ -36,7 +41,7 @@ symbols, one index base per document).
 - The Wikipedia "statistics" and "critical values" sections are flagged on the page as uncited; accepted as
   the base anyway.
 
-## Style A: ML-first (Goodfellow, Murphy)
+## ML textbook style (Goodfellow, Murphy); formerly Style A, not adopted
 
 Bold lowercase vectors, bold uppercase matrices, plain lowercase for random variables (Murphy: uppercase
 "sometimes," but "we often ignore this distinction"). `N` examples and `D` features (Murphy); the
@@ -44,14 +49,14 @@ Deep Learning book uses `m` and `n` instead. `^T` for transpose, hats for estima
 
 1. $\hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$
 2. $\ell(\mathbf{w}) = \sum_{n=1}^{N} \big[y_n \log \sigma(\mathbf{w}^\top\mathbf{x}_n) + (1-y_n)\log(1-\sigma(\mathbf{w}^\top\mathbf{x}_n))\big]$
-3. ATE: awkward. Potential outcomes want capital `Y`, so this style borrows from C.
+3. ATE: awkward. Potential outcomes want capital `Y`, so this style borrows from the house style.
 4. $p(\boldsymbol{\theta}\mid\mathcal{D}) \propto p(\mathcal{D}\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})$
 
 Strengths: matches what ML readers expect; clean with minibatches and gradients.
 Weaknesses: no good place for random vs fixed; `D` collides with dimension and dataset; `I(x)` indicator
 (Murphy) clashes with identity and information.
 
-## Style B: econometrics-first (Hansen, Abadir-Magnus)
+## Econometrics textbook style (Hansen, Abadir-Magnus); formerly Style B, not adopted
 
 Matrices bold uppercase, vectors lowercase (italic or bold italic). Greek for parameters, `E`, `var`, `plim`
 as roman operators. Prime for transpose in Abadir-Magnus; most textbooks also use `'`. `n` observations,
@@ -66,7 +71,7 @@ Strengths: precise about estimator vs estimate, sample vs population (`var` vs `
 asymptotics (`O_p`, `\to_d`). Weaknesses: lowercase random variables confuse statisticians; the prime for
 transpose clashes with derivatives.
 
-## Style C: causal / experimentation hybrid (proposed default)
+## House style (causal / experimentation hybrid; formerly Style C): the default
 
 Chosen for work that mixes potential outcomes, estimation theory and ML models.
 
@@ -88,7 +93,7 @@ Strengths: potential outcomes and estimators read naturally; no transpose/deriva
 Weaknesses: a random matrix and a fixed matrix look alike (Hansen's complaint); needs a one-line
 statement at the top of each document.
 
-### Bayesian rules within Style C (agreed with Jeff, 2026-10-27)
+### Bayesian rules within the house style (agreed with Jeff, 2026-10-27)
 
 - Parameter: lowercase `θ`, with one sentence saying it is treated as random in a Bayesian model. Capital `Θ`
   only where a random parameter must be told from its value (an expectation, `p_Θ(θ)`).
@@ -101,14 +106,14 @@ statement at the top of each document.
 - MCMC: `n` observations, `S` draws, `C` chains, draw `s` of chain `c` written `θ_c^{(s)}`; never reuse `N`
   for draws. When quoting Stan's own `M`/`N`, say so.
 
-## Style D: Bayesian / Stan (Gelman): ALLOWED WHERE IT AGREES WITH THE REST
+## Bayesian shorthand (Gelman's BDA; formerly Style D): allowed where it agrees with the house style
 
 Decision from Jeff (2026-10-27, revised): BDA notation is acceptable when it aligns with the other notation in
 the house style; it is not a standalone style and not banned. Concretely: the `p(y | θ)` shorthand and `y ~
 normal(μ, σ)` are fine in applied modeling where nothing else in the document needs a random variable and its
 value told apart. Where both appear in one formula (expectations, covariance definitions, change of
-variables), use Style C's capitals and subscripted densities, `p_Y(y | θ)`, as Carpenter and the Stan
-Functions Reference do. Rule of thumb: BDA shorthand is an abbreviation of Style C, never a different system.
+variables), use the house style's capitals and subscripted densities, `p_Y(y | θ)`, as Carpenter and the Stan
+Functions Reference do. Rule of thumb: BDA shorthand is an abbreviation of the house style, never a different system.
 
 One letter for a variable and its random version, `p(·)` for every density with arguments identifying it
 (Gelman, via Cook's summary; not read in the book). Tilde for posterior predictive draws.
@@ -117,21 +122,26 @@ One letter for a variable and its random version, `p(·)` for every density with
 4. $p(\theta\mid y) \propto p(y\mid\theta)\,p(\theta)$, predictive $p(\tilde y\mid y)=\int p(\tilde y\mid\theta)p(\theta\mid y)\,d\theta$
 
 Strengths: least clutter, matches Stan code (`y ~ normal(mu, sigma)`). Weaknesses: cdfs and
-transformations need subscripts; clashes with Style C's use of tilde for a second estimator.
+transformations need subscripts; clashes with the house style's use of tilde for a second estimator.
 
 ## Choosing
 
-The choice is C as the default plus an ML profile (A's `N`/`D` and Murphy's `\mathcal{D}` in ML-only
-documents). **Decided 2026-10-28 (Jeff): keep the ML profile.** D survives as permitted shorthand inside C, not as a separate profile. Capitals for random
+The choice is the house style as the default plus an ML profile (the ML textbook style's `N`/`D` and Murphy's `\mathcal{D}` in ML-only
+documents). **Decided 2026-10-28 (Jeff): keep the ML profile.** The Bayesian shorthand survives as permitted shorthand inside the house style, not as a separate profile. Capitals for random
 variables are supported by Hernán-Robins, Bertsekas, Carpenter, the Stan Functions Reference and Murphy's
 appendix. Still open: the sample-size letters outside MCMC (core and ML profile) and the indicator (see survey
-section 5). The potential-outcome notation was decided 2026-10-27 (Style C, item 3).
+section 5). The potential-outcome notation was decided 2026-10-27 (house style, item 3).
 
 ## Plan for a skill
 
 One notation table per style as data, a shared macro preamble (`\E`, `\var`, `\cov`, `\Pr`, upright-T transpose, `\mathrm{d}`),
 and a checker for the common failures: `i` used as both imaginary unit and index, prime used for both
 transpose and derivative, undefined symbols, mixed `X'` and `X^{\mathrm{T}}`.
+
+Built 2026-10-28: macro preambles for the house style and the ML profile, from one `macros.json`, as a Quarto
+extension (`filters: [notation]`, `notation-profile: ml`), `jrnotation.sty` (`[ml]` option) and Obsidian Extended
+MathJax preambles. The indicator has no macro yet because it is undecided. Still to build: the notation table and
+the checker.
 
 The skill lives in `math-notation-plugin` in `~/jrnold-plugin-marketplace` (branch `math-notation-plugin`). Its
 first part, color-coded equations, is built: see `color-equations.md`.

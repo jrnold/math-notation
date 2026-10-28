@@ -242,7 +242,7 @@ Notation discussions in statistics [partly checked]:
   subscripts densities by their random variable, `p_A`. He says BDA overloads lowercase `a` for both `A` and
   `a`, which "requires the reader to do a lot of sleuthing," acceptable in applied modeling but awkward when
   both must be discussed together (BDA3 p. 20, covariance definition). He also sets the differential `d` in roman.
-  This is the Stan-side counterpart to Gelman's own convention and supports Style C over Style D.
+  This is the Stan-side counterpart to Gelman's own convention and supports the house style over the Bayesian shorthand.
 - Stan documentation, read from the PDF (Reference Manual 2.40) and from source in `stan-dev/docs`
   (`src/functions-reference/conventions_for_probability_functions.qmd`) [checked]. There is no notation
   chapter; the conventions show up in the prose. Distribution statement `y ~ normal(mu, sigma)` is read "is
