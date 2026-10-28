@@ -33,6 +33,12 @@ def test_names_unique_and_profiles_disjoint():
         assert re.fullmatch(r"[A-Za-z]+", name), name
 
 
+def test_bodies_only_override_known_targets():
+    for profile in DATA["profiles"].values():
+        for m in profile["macros"]:
+            assert set(m.get("bodies", {})) <= {"latex", "katex"}, m["name"]
+
+
 def test_every_macro_has_a_usage_example():
     for profile in DATA["profiles"].values():
         for m in profile["macros"]:
@@ -141,6 +147,15 @@ def test_filter_expands_for_other_formats():
     assert "\\operatorname*{arg\\,min}_\\theta" in out  # no braces, so limits still work
     assert "^{{\\mathrm{T}}}" in out
     assert "\\exp(x)" in out  # \e must not match inside \exp
+
+
+@needs_pandoc
+def test_indicator_body_per_target():
+    assert "\\gdef\\ind{𝟙}" in pandoc("html", "--math-method=katex").stdout
+    assert "\\def\\ind{\\mathbb{1}}" in pandoc("html", "--math-method=mathjax").stdout
+    latex = pandoc("latex", "-s").stdout
+    assert "\\newcommand{\\ind}{\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi}" in latex
+    assert "\\IfPackageLoadedTF{unicode-math}{}{\\RequirePackage{dsfont}}" in latex
 
 
 @needs_pandoc

@@ -26,9 +26,14 @@ def load_profiles() -> dict:
     return load()["profiles"]
 
 
-def define(m: dict, command: str = "\\newcommand") -> str:
+def body(m: dict, target: str) -> str:
+    """The macro body for a target ("latex", "katex"); "body" serves MathJax and everything else."""
+    return m.get("bodies", {}).get(target, m["body"])
+
+
+def define(m: dict, target: str = "mathjax") -> str:
     comment = f"  % {m['doc']}" if m["doc"] else ""
-    return f"{command}{{\\{m['name']}}}{{{m['body']}}}{comment}"
+    return f"\\newcommand{{\\{m['name']}}}{{{body(m, target)}}}{comment}"
 
 
 def sty(data: dict) -> str:
@@ -47,11 +52,11 @@ def sty(data: dict) -> str:
         data["latex_preamble"],
         "",
         f"% house: {profiles['house']['description']}",
-        *(define(m) for m in profiles["house"]["macros"]),
+        *(define(m, "latex") for m in profiles["house"]["macros"]),
         "",
         f"% ml: {profiles['ml']['description']}",
         "\\ifjrnotation@ml",
-        *("  " + define(m) for m in profiles["ml"]["macros"]),
+        *("  " + define(m, "latex") for m in profiles["ml"]["macros"]),
         "\\fi",
         "",
         "\\endinput",

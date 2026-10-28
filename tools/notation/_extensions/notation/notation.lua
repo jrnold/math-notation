@@ -47,6 +47,11 @@ end
 local macros = {}
 local target = "other"
 
+-- a macro's body for this target: "bodies" may override "body" for latex and katex
+local function body_for(m)
+  return (m.bodies and m.bodies[target]) or m.body
+end
+
 local function Meta(meta)
   local profile = meta["notation-profile"] and pandoc.utils.stringify(meta["notation-profile"]) or "house"
   local data = load_profiles()
@@ -65,7 +70,7 @@ local function Meta(meta)
     target = "latex"
     local lines = { data.latex_preamble }
     for _, m in ipairs(macros) do
-      table.insert(lines, "\\newcommand{\\" .. m.name .. "}{" .. m.body .. "}")
+      table.insert(lines, "\\newcommand{\\" .. m.name .. "}{" .. body_for(m) .. "}")
     end
     local tex = table.concat(lines, "\n")
     if quarto and quarto.doc and quarto.doc.include_text then
@@ -94,7 +99,7 @@ local function Pandoc(doc)
   local def = target == "katex" and "\\gdef" or "\\def"
   local parts = {}
   for _, m in ipairs(macros) do
-    table.insert(parts, def .. "\\" .. m.name .. "{" .. m.body .. "}")
+    table.insert(parts, def .. "\\" .. m.name .. "{" .. body_for(m) .. "}")
   end
   local block = pandoc.Div(
     { pandoc.Plain({ pandoc.Math("InlineMath", table.concat(parts, " ")) }) },
@@ -112,7 +117,8 @@ local function Math(el)
   local text = el.text
   for _, m in ipairs(macros) do
     -- braces keep X^\T and similar single-token uses valid; operatorname* keeps its limits unbraced
-    local body = m.body:find("^\\operatorname%*") and m.body or ("{" .. m.body .. "}")
+    local b = body_for(m)
+    local body = b:find("^\\operatorname%*") and b or ("{" .. b .. "}")
     text = text:gsub("\\" .. m.name .. "%f[^%a]", (body:gsub("%%", "%%%%")))
   end
   el.text = text

@@ -1,49 +1,229 @@
 {
-  "about": "House-style math macros. Source of truth for jrnotation.sty, the Obsidian preambles and the Quarto notation extension; regenerate with tools/notation/build.py. Bodies must work in LaTeX (amsmath, amssymb), MathJax 3 and KaTeX.",
-  "latex_preamble": "% unicode-math (LuaLaTeX/XeLaTeX, Quarto's PDF default) ignores \\boldsymbol; map it to bold italic\n\\AtBeginDocument{\\ifdefined\\symbfit\\renewcommand{\\boldsymbol}[1]{\\symbfit{#1}}\\fi}",
+  "about": "House-style math macros. Source of truth for jrnotation.sty, the Obsidian preambles and the Quarto notation extension; regenerate with tools/notation/build.py. Bodies must work in LaTeX (amsmath, amssymb), MathJax 3 and KaTeX. A macro may add \"bodies\" with \"latex\" and \"katex\" overrides of \"body\" (MathJax, Obsidian and expansion use \"body\").",
+  "latex_preamble": "% unicode-math (LuaLaTeX/XeLaTeX, Quarto's PDF default) ignores \\boldsymbol; map it to bold italic\n\\AtBeginDocument{\\ifdefined\\symbfit\\renewcommand{\\boldsymbol}[1]{\\symbfit{#1}}\\fi}\n% blackboard 1 for \\ind: unicode-math has \\symbb{1}; otherwise dsfont's \\mathds{1}\n\\IfPackageLoadedTF{unicode-math}{}{\\RequirePackage{dsfont}}",
   "profiles": {
     "house": {
       "description": "House style: Wikipedia base plus project overrides (candidate-styles.md).",
       "macros": [
-        {"name": "E", "body": "\\operatorname{E}", "use": "\\E[X]", "doc": "expectation, square brackets"},
-        {"name": "var", "body": "\\operatorname{var}", "use": "\\var[X]", "doc": "variance, lowercase as in Wikipedia"},
-        {"name": "cov", "body": "\\operatorname{cov}", "use": "\\cov[X, Y]", "doc": "covariance"},
-        {"name": "corr", "body": "\\operatorname{corr}", "use": "\\corr[X, Y]", "doc": "correlation"},
-        {"name": "sd", "body": "\\operatorname{sd}", "use": "\\sd[X]", "doc": "standard deviation"},
-        {"name": "se", "body": "\\operatorname{se}", "use": "\\se(\\hat\\tau)", "doc": "standard error"},
-        {"name": "T", "body": "{\\mathrm{T}}", "use": "\\mathbf{X}^\\T", "doc": "transpose, upright T (MOS:MATH); never a prime"},
-        {"name": "dd", "body": "\\mathop{}\\!\\mathrm{d}", "use": "\\int f(x) \\dd x", "doc": "upright differential"},
-        {"name": "e", "body": "{\\mathrm{e}}", "use": "\\e^{x}", "doc": "Euler's number, upright"},
-        {"name": "ii", "body": "{\\mathrm{i}}", "use": "\\e^{\\ii \\theta}", "doc": "imaginary unit, upright, so it never collides with the index i"},
-        {"name": "R", "body": "{\\mathbb{R}}", "use": "\\mathbf{x} \\in \\R^p", "doc": "real numbers"},
-        {"name": "Z", "body": "{\\mathbb{Z}}", "use": "k \\in \\Z", "doc": "integers"},
-        {"name": "indep", "body": "\\mathrel{\\perp\\!\\!\\!\\perp}", "use": "Y_i(w) \\indep W_i \\mid \\mathbf{X}_i", "doc": "independence"},
-        {"name": "argmin", "body": "\\operatorname*{arg\\,min}", "use": "\\argmin_{\\theta} L(\\theta)", "doc": "arg min, limits below in display"},
-        {"name": "argmax", "body": "\\operatorname*{arg\\,max}", "use": "\\argmax_{\\theta} \\ell(\\theta)", "doc": "arg max"},
-        {"name": "plim", "body": "\\operatorname*{plim}", "use": "\\plim_{n \\to \\infty} \\hat\\beta", "doc": "probability limit"},
-        {"name": "dto", "body": "\\xrightarrow{\\mathrm{d}}", "use": "\\hat\\tau \\dto \\Normal(0, 1)", "doc": "convergence in distribution"},
-        {"name": "pto", "body": "\\xrightarrow{\\mathrm{p}}", "use": "\\hat\\beta \\pto \\beta", "doc": "convergence in probability"},
-        {"name": "diag", "body": "\\operatorname{diag}", "use": "\\diag(\\mathbf{v})", "doc": "diagonal matrix"},
-        {"name": "tr", "body": "\\operatorname{tr}", "use": "\\tr(\\mathbf{A})", "doc": "trace"},
-        {"name": "rank", "body": "\\operatorname{rank}", "use": "\\rank(\\mathbf{X})", "doc": "rank"},
-        {"name": "iid", "body": "\\overset{\\text{iid}}{\\sim}", "use": "Y_i \\iid \\Normal(\\mu, \\sigma)", "doc": "independent and identically distributed"},
-        {"name": "Normal", "body": "\\operatorname{Normal}", "use": "Y \\sim \\Normal(\\mu, \\sigma)", "doc": "distribution names are roman (Bayesian rules)"},
-        {"name": "Bernoulli", "body": "\\operatorname{Bernoulli}", "use": "W_i \\sim \\Bernoulli(\\pi)", "doc": ""},
-        {"name": "Binomial", "body": "\\operatorname{Binomial}", "use": "Y \\sim \\Binomial(n, \\theta)", "doc": ""},
-        {"name": "Poisson", "body": "\\operatorname{Poisson}", "use": "Y \\sim \\Poisson(\\lambda)", "doc": ""},
-        {"name": "Uniform", "body": "\\operatorname{Uniform}", "use": "U \\sim \\Uniform(0, 1)", "doc": ""},
-        {"name": "rep", "body": "{\\mathrm{rep}}", "use": "Y^{\\rep}", "doc": "replicated data; predictive draws never use a tilde"},
-        {"name": "new", "body": "{\\mathrm{new}}", "use": "Y_{\\new}", "doc": "new observation"}
+        {
+          "name": "E",
+          "body": "\\operatorname{E}",
+          "use": "\\E[X]",
+          "doc": "expectation, square brackets"
+        },
+        {
+          "name": "var",
+          "body": "\\operatorname{var}",
+          "use": "\\var[X]",
+          "doc": "variance, lowercase as in Wikipedia"
+        },
+        {
+          "name": "cov",
+          "body": "\\operatorname{cov}",
+          "use": "\\cov[X, Y]",
+          "doc": "covariance"
+        },
+        {
+          "name": "corr",
+          "body": "\\operatorname{corr}",
+          "use": "\\corr[X, Y]",
+          "doc": "correlation"
+        },
+        {
+          "name": "sd",
+          "body": "\\operatorname{sd}",
+          "use": "\\sd[X]",
+          "doc": "standard deviation"
+        },
+        {
+          "name": "se",
+          "body": "\\operatorname{se}",
+          "use": "\\se(\\hat\\tau)",
+          "doc": "standard error"
+        },
+        {
+          "name": "T",
+          "body": "{\\mathrm{T}}",
+          "use": "\\mathbf{X}^\\T",
+          "doc": "transpose, upright T (MOS:MATH); never a prime"
+        },
+        {
+          "name": "dd",
+          "body": "\\mathop{}\\!\\mathrm{d}",
+          "use": "\\int f(x) \\dd x",
+          "doc": "upright differential"
+        },
+        {
+          "name": "e",
+          "body": "{\\mathrm{e}}",
+          "use": "\\e^{x}",
+          "doc": "Euler's number, upright"
+        },
+        {
+          "name": "ii",
+          "body": "{\\mathrm{i}}",
+          "use": "\\e^{\\ii \\theta}",
+          "doc": "imaginary unit, upright, so it never collides with the index i"
+        },
+        {
+          "name": "R",
+          "body": "{\\mathbb{R}}",
+          "use": "\\mathbf{x} \\in \\R^p",
+          "doc": "real numbers"
+        },
+        {
+          "name": "Z",
+          "body": "{\\mathbb{Z}}",
+          "use": "k \\in \\Z",
+          "doc": "integers"
+        },
+        {
+          "name": "indep",
+          "body": "\\mathrel{\\perp\\!\\!\\!\\perp}",
+          "use": "Y_i(w) \\indep W_i \\mid \\mathbf{X}_i",
+          "doc": "independence"
+        },
+        {
+          "name": "ind",
+          "body": "\\mathbb{1}",
+          "bodies": {
+            "latex": "\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi",
+            "katex": "𝟙"
+          },
+          "use": "\\ind\\{W_i = 1\\}",
+          "doc": "indicator, blackboard 1 (decided 2026-10-28); KaTeX lacks the glyph, so it gets the Unicode character"
+        },
+        {
+          "name": "argmin",
+          "body": "\\operatorname*{arg\\,min}",
+          "use": "\\argmin_{\\theta} L(\\theta)",
+          "doc": "arg min, limits below in display"
+        },
+        {
+          "name": "argmax",
+          "body": "\\operatorname*{arg\\,max}",
+          "use": "\\argmax_{\\theta} \\ell(\\theta)",
+          "doc": "arg max"
+        },
+        {
+          "name": "plim",
+          "body": "\\operatorname*{plim}",
+          "use": "\\plim_{n \\to \\infty} \\hat\\beta",
+          "doc": "probability limit"
+        },
+        {
+          "name": "dto",
+          "body": "\\xrightarrow{\\mathrm{d}}",
+          "use": "\\hat\\tau \\dto \\Normal(0, 1)",
+          "doc": "convergence in distribution"
+        },
+        {
+          "name": "pto",
+          "body": "\\xrightarrow{\\mathrm{p}}",
+          "use": "\\hat\\beta \\pto \\beta",
+          "doc": "convergence in probability"
+        },
+        {
+          "name": "diag",
+          "body": "\\operatorname{diag}",
+          "use": "\\diag(\\mathbf{v})",
+          "doc": "diagonal matrix"
+        },
+        {
+          "name": "tr",
+          "body": "\\operatorname{tr}",
+          "use": "\\tr(\\mathbf{A})",
+          "doc": "trace"
+        },
+        {
+          "name": "rank",
+          "body": "\\operatorname{rank}",
+          "use": "\\rank(\\mathbf{X})",
+          "doc": "rank"
+        },
+        {
+          "name": "iid",
+          "body": "\\overset{\\text{iid}}{\\sim}",
+          "use": "Y_i \\iid \\Normal(\\mu, \\sigma)",
+          "doc": "independent and identically distributed"
+        },
+        {
+          "name": "Normal",
+          "body": "\\operatorname{Normal}",
+          "use": "Y \\sim \\Normal(\\mu, \\sigma)",
+          "doc": "distribution names are roman (Bayesian rules)"
+        },
+        {
+          "name": "Bernoulli",
+          "body": "\\operatorname{Bernoulli}",
+          "use": "W_i \\sim \\Bernoulli(\\pi)",
+          "doc": ""
+        },
+        {
+          "name": "Binomial",
+          "body": "\\operatorname{Binomial}",
+          "use": "Y \\sim \\Binomial(n, \\theta)",
+          "doc": ""
+        },
+        {
+          "name": "Poisson",
+          "body": "\\operatorname{Poisson}",
+          "use": "Y \\sim \\Poisson(\\lambda)",
+          "doc": ""
+        },
+        {
+          "name": "Uniform",
+          "body": "\\operatorname{Uniform}",
+          "use": "U \\sim \\Uniform(0, 1)",
+          "doc": ""
+        },
+        {
+          "name": "rep",
+          "body": "{\\mathrm{rep}}",
+          "use": "Y^{\\rep}",
+          "doc": "replicated data; predictive draws never use a tilde"
+        },
+        {
+          "name": "new",
+          "body": "{\\mathrm{new}}",
+          "use": "Y_{\\new}",
+          "doc": "new observation"
+        }
       ]
     },
     "ml": {
       "description": "ML profile, layered on the house style: Murphy's N examples and D features, dataset \\D. Letters N and D need no macros.",
       "macros": [
-        {"name": "D", "body": "{\\mathcal{D}}", "use": "\\D = \\{(\\mathbf{x}_n, y_n)\\}_{n=1}^{N}", "doc": "dataset (calligraphic, distinct from the feature count D)"},
-        {"name": "KL", "body": "\\operatorname{KL}", "use": "D_{\\KL}(p \\,\\|\\, q)", "doc": "Kullback-Leibler divergence"},
-        {"name": "softmax", "body": "\\operatorname{softmax}", "use": "\\softmax(\\mathbf{z})", "doc": ""},
-        {"name": "sigmoid", "body": "\\operatorname{sigmoid}", "use": "\\sigmoid(\\mathbf{w}^\\T \\mathbf{x})", "doc": "or the Greek sigma, if defined once"},
-        {"name": "relu", "body": "\\operatorname{ReLU}", "use": "\\relu(x)", "doc": ""}
+        {
+          "name": "D",
+          "body": "{\\mathcal{D}}",
+          "use": "\\D = \\{(\\mathbf{x}_n, y_n)\\}_{n=1}^{N}",
+          "doc": "dataset (calligraphic, distinct from the feature count D)"
+        },
+        {
+          "name": "KL",
+          "body": "\\operatorname{KL}",
+          "use": "D_{\\KL}(p \\,\\|\\, q)",
+          "doc": "Kullback-Leibler divergence"
+        },
+        {
+          "name": "softmax",
+          "body": "\\operatorname{softmax}",
+          "use": "\\softmax(\\mathbf{z})",
+          "doc": ""
+        },
+        {
+          "name": "sigmoid",
+          "body": "\\operatorname{sigmoid}",
+          "use": "\\sigmoid(\\mathbf{w}^\\T \\mathbf{x})",
+          "doc": "or the Greek sigma, if defined once"
+        },
+        {
+          "name": "relu",
+          "body": "\\operatorname{ReLU}",
+          "use": "\\relu(x)",
+          "doc": ""
+        }
       ]
     }
   }

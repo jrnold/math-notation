@@ -10,6 +10,8 @@
 \ProcessOptions\relax
 % unicode-math (LuaLaTeX/XeLaTeX, Quarto's PDF default) ignores \boldsymbol; map it to bold italic
 \AtBeginDocument{\ifdefined\symbfit\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\fi}
+% blackboard 1 for \ind: unicode-math has \symbb{1}; otherwise dsfont's \mathds{1}
+\IfPackageLoadedTF{unicode-math}{}{\RequirePackage{dsfont}}
 
 % house: House style: Wikipedia base plus project overrides (candidate-styles.md).
 \newcommand{\E}{\operatorname{E}}  % expectation, square brackets
@@ -25,6 +27,7 @@
 \newcommand{\R}{{\mathbb{R}}}  % real numbers
 \newcommand{\Z}{{\mathbb{Z}}}  % integers
 \newcommand{\indep}{\mathrel{\perp\!\!\!\perp}}  % independence
+\newcommand{\ind}{\ifdefined\symbb\symbb{1}\else\mathds{1}\fi}  % indicator, blackboard 1 (decided 2026-10-28); KaTeX lacks the glyph, so it gets the Unicode character
 \newcommand{\argmin}{\operatorname*{arg\,min}}  % arg min, limits below in display
 \newcommand{\argmax}{\operatorname*{arg\,max}}  % arg max
 \newcommand{\plim}{\operatorname*{plim}}  % probability limit
