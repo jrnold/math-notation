@@ -42,7 +42,9 @@ def test_palette_distinct_from_body_text():
 
 def test_sty_palette_matches_json():
     sty = (TOOL / "latex" / "colorterms.sty").read_text()
-    in_sty = {m[0]: "#" + m[1] for m in re.findall(r"\\definecolor\{ct-(\w+)\}\{HTML\}\{(\w+)\}", sty)}
+    in_sty = {
+        m[0]: "#" + m[1] for m in re.findall(r"\\definecolor\{ct-(\w+)\}\{HTML\}\{(\w+)\}", sty)
+    }
     in_json = {k: v["light"].upper() for k, v in ct.load_palette().items()}
     assert in_sty == in_json
 
@@ -100,7 +102,9 @@ def test_read_spec_from_front_matter():
 def test_expand_math_nested_and_escaped_braces():
     terms = ct.resolve(SPEC)
     src = r"\term{energy}{\frac{1}{\term{signal}{x_n}}} + \term {energy} {\{a\}}"
-    assert ct.expand_math(src, terms) == (r"{\color{#0072B2}\frac{1}{{\color{#C24E00}x_n}}} + {\color{#0072B2}\{a\}}")
+    assert ct.expand_math(src, terms) == (
+        r"{\color{#0072B2}\frac{1}{{\color{#C24E00}x_n}}} + {\color{#0072B2}\{a\}}"
+    )
 
 
 def test_expand_leaves_termtext_alone():
@@ -243,7 +247,11 @@ def test_quarto_renders_example(tmp_path):
     shutil.copy(EXAMPLES / "dft.qmd", tmp_path)
     ct.main(["install", "quarto", str(tmp_path)])
     r = subprocess.run(
-        ["quarto", "render", "dft.qmd", "--to", "html"], cwd=tmp_path, capture_output=True, text=True, check=False
+        ["quarto", "render", "dft.qmd", "--to", "html"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert r.returncode == 0, r.stderr
     html = (tmp_path / "dft.html").read_text()
@@ -257,7 +265,11 @@ def test_quarto_renders_example(tmp_path):
 @pytest.mark.parametrize("option", ["", "[monochrome]"])
 def test_sty_compiles(tmp_path, option):
     shutil.copy(TOOL / "latex" / "colorterms.sty", tmp_path)
-    tex = (EXAMPLES / "dft.tex").read_text().replace(r"\usepackage{colorterms}", rf"\usepackage{option}{{colorterms}}")
+    tex = (
+        (EXAMPLES / "dft.tex")
+        .read_text()
+        .replace(r"\usepackage{colorterms}", rf"\usepackage{option}{{colorterms}}")
+    )
     tex = tex.replace(r"\defterm{average}{ct-purple}", r"\defterm[HTML]{average}{A23F80}")
     (tmp_path / "doc.tex").write_text(tex)
     r = subprocess.run(

@@ -22,7 +22,12 @@ needs_latex = pytest.mark.skipif(shutil.which("pdflatex") is None, reason="pdfla
 
 
 def test_generated_files_up_to_date():
-    r = subprocess.run([sys.executable, str(TOOL / "build.py"), "--check"], capture_output=True, text=True, check=False)
+    r = subprocess.run(
+        [sys.executable, str(TOOL / "build.py"), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert r.returncode == 0, r.stdout
 
 

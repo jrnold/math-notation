@@ -40,7 +40,9 @@ STY_FILE = HERE / "latex" / "colorterms.sty"
 
 LIGHT_BG = "#ffffff"
 DARK_BG = "#222222"
-MIN_CONTRAST = 4.5  # WCAG 2 AA for normal-size text; math glyphs are thin, so no large-text discount
+MIN_CONTRAST = (
+    4.5  # WCAG 2 AA for normal-size text; math glyphs are thin, so no large-text discount
+)
 MIN_CVD_DISTANCE = 0.06  # OKLab distance below which two term colors are hard to tell apart
 
 # Machado, Oliveira and Fernandes (2009), severity 1.0, applied to linear RGB.
@@ -143,7 +145,9 @@ def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
     terms = {}
     for key, entry in spec.items():
         if not re.fullmatch(r"[A-Za-z][\w-]*", str(key)):
-            raise ValueError(f"term key {key!r}: use letters, digits, '-' or '_', starting with a letter")
+            raise ValueError(
+                f"term key {key!r}: use letters, digits, '-' or '_', starting with a letter"
+            )
         entry = entry or {}
         color = str(entry.get("color", "")).strip()
         if not color:
@@ -154,7 +158,9 @@ def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
             hex_to_rgb(color)
             light, dark = color, str(entry.get("dark", color))
         else:
-            raise ValueError(f"term {key!r}: unknown color {color!r}; use one of {', '.join(palette)} or a hex code")
+            raise ValueError(
+                f"term {key!r}: unknown color {color!r}; use one of {', '.join(palette)} or a hex code"
+            )
         terms[str(key)] = {"light": light, "dark": dark, "label": str(entry.get("label", key))}
     return terms
 
@@ -167,9 +173,13 @@ def check(terms: dict[str, dict]) -> tuple[list[str], list[str]]:
     problems, notes = [], []
     for key, t in terms.items():
         cl, cd = contrast(t["light"], LIGHT_BG), contrast(t["dark"], DARK_BG)
-        notes.append(f"{key}: {t['light']} on white {cl:.1f}:1, {t['dark']} on {DARK_BG} {cd:.1f}:1")
+        notes.append(
+            f"{key}: {t['light']} on white {cl:.1f}:1, {t['dark']} on {DARK_BG} {cd:.1f}:1"
+        )
         if cl < MIN_CONTRAST:
-            problems.append(f"{key}: {t['light']} has contrast {cl:.1f}:1 on white (need {MIN_CONTRAST}:1)")
+            problems.append(
+                f"{key}: {t['light']} has contrast {cl:.1f}:1 on white (need {MIN_CONTRAST}:1)"
+            )
         if cd < MIN_CONTRAST:
             problems.append(
                 f"{key}: dark variant {t['dark']} has contrast {cd:.1f}:1 on {DARK_BG} (need {MIN_CONTRAST}:1)"
@@ -211,7 +221,9 @@ def match_brace(text: str, start: int) -> int:
             if depth == 0:
                 return i + 1
         i += 1
-    raise ValueError(f"unbalanced braces in \\term starting near: {text[max(0, start - 20) : start + 20]!r}")
+    raise ValueError(
+        f"unbalanced braces in \\term starting near: {text[max(0, start - 20) : start + 20]!r}"
+    )
 
 
 def expand_math(text: str, terms: dict[str, dict]) -> str:
@@ -270,7 +282,9 @@ def latex_preamble(spec: dict, palette: dict | None = None) -> str:
         if name in palette:
             lines.append(f"\\defterm{{{key}}}{{ct-{name}}}  % {t['label']}")
         else:
-            lines.append(f"\\defterm[HTML]{{{key}}}{{{t['light'].lstrip('#').upper()}}}  % {t['label']}")
+            lines.append(
+                f"\\defterm[HTML]{{{key}}}{{{t['light'].lstrip('#').upper()}}}  % {t['label']}"
+            )
     return "\n".join(lines)
 
 
@@ -291,7 +305,9 @@ def cmd_check(args) -> int:
         for p in problems:
             print(f"  {p}")
         return 1
-    print("\nOK: every color passes contrast, and every pair stays distinct under simulated color-vision deficiency.")
+    print(
+        "\nOK: every color passes contrast, and every pair stays distinct under simulated color-vision deficiency."
+    )
     return 0
 
 
@@ -335,14 +351,18 @@ def cmd_install(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("check", help="contrast and color-vision checks")
     c.add_argument("spec", nargs="?", help="YAML or .md/.qmd spec; omit to check the whole palette")
     c.set_defaults(func=cmd_check)
 
-    e = sub.add_parser("expand", help="rewrite \\term macros for KaTeX/MathJax-only targets (Obsidian, GitHub)")
+    e = sub.add_parser(
+        "expand", help="rewrite \\term macros for KaTeX/MathJax-only targets (Obsidian, GitHub)"
+    )
     e.add_argument("file")
     e.add_argument("--spec", help="spec file (default: the input's front matter)")
     e.add_argument(
@@ -351,7 +371,9 @@ def main(argv: list[str] | None = None) -> int:
         default="html",
         help="colored prose as an HTML span (Obsidian), inline math (GitHub strips styles), or plain text",
     )
-    e.add_argument("--keep-spec", action="store_true", help="keep the colorterms block in the front matter")
+    e.add_argument(
+        "--keep-spec", action="store_true", help="keep the colorterms block in the front matter"
+    )
     e.add_argument("-o", "--output")
     e.set_defaults(func=cmd_expand)
 
