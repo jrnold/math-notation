@@ -1,0 +1,180 @@
+"""Tests for the notation macros: the generated files, the LaTeX package and the Pandoc/Quarto filter."""
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOL = ROOT / "tools" / "notation"
+EXT = TOOL / "_extensions" / "notation"
+FILTER = EXT / "notation.lua"
+DATA = json.loads((EXT / "macros.json").read_text())
+HOUSE = [m["name"] for m in DATA["profiles"]["house"]["macros"]]
+ML = [m["name"] for m in DATA["profiles"]["ml"]["macros"]]
+
+needs_pandoc = pytest.mark.skipif(shutil.which("pandoc") is None, reason="pandoc not installed")
+needs_latex = pytest.mark.skipif(shutil.which("pdflatex") is None, reason="pdflatex not installed")
+
+
+def test_generated_files_up_to_date():
+    r = subprocess.run([sys.executable, str(TOOL / "build.py"), "--check"], capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stdout
+
+
+def test_names_unique_and_profiles_disjoint():
+    assert len(HOUSE) == len(set(HOUSE)) and len(ML) == len(set(ML))
+    assert not set(HOUSE) & set(ML)
+    for name in HOUSE + ML:
+        assert re.fullmatch(r"[A-Za-z]+", name), name
+
+
+def test_bodies_only_override_known_targets():
+    for profile in DATA["profiles"].values():
+        for m in profile["macros"]:
+            assert set(m.get("bodies", {})) <= {"latex", "katex"}, m["name"]
+
+
+def test_every_macro_has_a_usage_example():
+    for profile in DATA["profiles"].values():
+        for m in profile["macros"]:
+            assert f"\\{m['name']}" in m["use"], m["name"]
+
+
+# ---------------------------------------------------------------- LaTeX package
+
+
+def usage_doc(option: str, profiles: list[str], extra: str = "") -> str:
+    uses = [m["use"] for p in profiles for m in DATA["profiles"][p]["macros"]]
+    body = "\n".join(f"\\[ {u} \\]" for u in uses)
+    return (
+        f"\\documentclass{{article}}\n{extra}\\usepackage{option}{{jrnotation}}\n"
+        f"\\usepackage{{hyperref}}\n\\begin{{document}}\n{body}\n\\end{{document}}\n"
+    )
+
+
+@needs_latex
+@pytest.mark.parametrize(
+    "engine, option, profiles, extra",
+    [
+        ("pdflatex", "", ["house"], ""),
+        ("pdflatex", "[ml]", ["house", "ml"], "\\usepackage{mathtools}\n\\usepackage{bm}\n"),
+        ("lualatex", "[ml]", ["house", "ml"], "\\usepackage{unicode-math}\n"),
+    ],
+)
+def test_sty_compiles_every_usage(tmp_path, engine, option, profiles, extra):
+    if shutil.which(engine) is None:
+        pytest.skip(f"{engine} not installed")
+    shutil.copy(TOOL / "latex" / "jrnotation.sty", tmp_path)
+    (tmp_path / "doc.tex").write_text(usage_doc(option, profiles, extra))
+    r = subprocess.run(
+        [engine, "-interaction=nonstopmode", "-halt-on-error", "doc.tex"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 0, r.stdout[-2000:]
+
+
+@needs_latex
+def test_ml_macros_absent_without_option(tmp_path):
+    shutil.copy(TOOL / "latex" / "jrnotation.sty", tmp_path)
+    (tmp_path / "doc.tex").write_text(
+        "\\documentclass{article}\\usepackage{jrnotation}\\begin{document}\\ifdefined\\KL\\BAD\\fi ok\\end{document}"
+    )
+    r = subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "doc.tex"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 0, r.stdout[-2000:]
+
+
+# ---------------------------------------------------------------- filter
+
+DOC = """---
+{meta}
+---
+
+$\\E[X] + \\int_\\R \\e^{{x}} \\dd x$ and $\\argmin_\\theta \\KL$ and $\\mathbf{{X}}^\\T$ and $\\exp(x)$
+"""
+
+
+def pandoc(to, *args, meta=""):
+    return subprocess.run(
+        ["pandoc", "-f", "markdown", "-t", to, "--wrap=none", "--lua-filter", str(FILTER), *args],
+        input=DOC.format(meta=meta or "title: t"),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@needs_pandoc
+def test_filter_mathjax_defs_block():
+    out = pandoc("html", "--math-method=mathjax").stdout
+    assert out.lstrip().startswith('<div class="hidden notation-macros"')
+    assert "\\def\\E{\\operatorname{E}}" in out
+    assert "\\def\\KL" not in out  # house style only by default
+
+
+@needs_pandoc
+def test_filter_katex_uses_gdef_and_ml_profile():
+    out = pandoc("html", "--math-method=katex", meta="notation-profile: ml").stdout
+    assert "\\gdef\\E{\\operatorname{E}}" in out and "\\gdef\\KL{\\operatorname{KL}}" in out
+
+
+@needs_pandoc
+def test_filter_latex_header():
+    out = pandoc("latex", "-s").stdout
+    assert "\\newcommand{\\E}{\\operatorname{E}}" in out
+    assert "\\renewcommand{\\boldsymbol}[1]{\\symbfit{#1}}" in out
+    assert "\\E[X]" in out  # math left for the macros
+
+
+@needs_pandoc
+def test_filter_expands_for_other_formats():
+    out = pandoc("gfm", meta="notation-profile: ml").stdout
+    assert "{\\operatorname{E}}[X]" in out
+    assert "\\int_{{\\mathbb{R}}} {{\\mathrm{e}}}^{x}" in out
+    assert "\\operatorname*{arg\\,min}_\\theta" in out  # no braces, so limits still work
+    assert "^{{\\mathrm{T}}}" in out
+    assert "\\exp(x)" in out  # \e must not match inside \exp
+
+
+@needs_pandoc
+def test_indicator_body_per_target():
+    assert "\\gdef\\ind{𝟙}" in pandoc("html", "--math-method=katex").stdout
+    assert "\\def\\ind{\\mathbb{1}}" in pandoc("html", "--math-method=mathjax").stdout
+    latex = pandoc("latex", "-s").stdout
+    assert "\\newcommand{\\ind}{\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi}" in latex
+    assert "\\IfPackageLoadedTF{unicode-math}{}{\\RequirePackage{dsfont}}" in latex
+
+
+@needs_pandoc
+def test_filter_unknown_profile_fails():
+    r = pandoc("html", meta="notation-profile: econ")
+    assert r.returncode != 0 and "unknown notation-profile" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("quarto") is None, reason="quarto not installed")
+def test_quarto_renders_examples(tmp_path):
+    shutil.copytree(EXT, tmp_path / "_extensions" / "notation")
+    for name in ("house-style", "ml-profile"):
+        shutil.copy(TOOL / "examples" / f"{name}.qmd", tmp_path)
+        r = subprocess.run(
+            ["quarto", "render", f"{name}.qmd", "--to", "html"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert r.returncode == 0, r.stderr
+        assert "notation-macros" in (tmp_path / f"{name}.html").read_text()

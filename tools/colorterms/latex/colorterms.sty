@@ -1,0 +1,38 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{colorterms}[2026/10/28 v0.1 Color-coded equation terms]
+% Usage:
+%   \usepackage{colorterms}            % or [monochrome] to drop all term colors
+%   \defterm{energy}{ct-blue}          % any xcolor color name or expression
+%   \defterm[HTML]{signal}{C24E00}     % or a model and a value
+%   \[ \term{energy}{X_k} = \sum_n \term{signal}{x_n} e^{-2\pi i k n / N} \]
+%   The \termtext{energy}{energy} at frequency $k$ ...
+% Each term's color is also available as term-<key>, for example in
+% annotate-equations: \eqnmarkbox[term-energy]{node}{X_k}.
+\RequirePackage{xcolor}
+
+\newif\ifcolorterms@mono
+\DeclareOption{monochrome}{\colorterms@monotrue}
+\ProcessOptions\relax
+
+% Palette: keep in sync with _extensions/colorterms/palette.json (tests check this).
+\definecolor{ct-blue}{HTML}{0072B2}
+\definecolor{ct-vermilion}{HTML}{C24E00}
+\definecolor{ct-green}{HTML}{005C3A}
+\definecolor{ct-purple}{HTML}{A23F80}
+
+\newcommand{\defterm}[3][]{%
+  \if\relax\detokenize{#1}\relax
+    \colorlet{term-#2}{#3}%
+  \else
+    \definecolor{term-#2}{#1}{#3}%
+  \fi}
+
+\ifcolorterms@mono
+  \newcommand{\term}[2]{{#2}}
+  \newcommand{\termtext}[2]{#2}
+\else
+  \newcommand{\term}[2]{{\color{term-#1}#2}}
+  \newcommand{\termtext}[2]{\textcolor{term-#1}{#2}}
+\fi
+
+\endinput
