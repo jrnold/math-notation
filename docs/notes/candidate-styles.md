@@ -135,8 +135,15 @@ profile: `N` examples, `D` features, with calligraphic `\mathcal{D}` for the dat
 draws, `C` chains. **Decided 2026-10-28 (Jeff): capital `N`.** Use `N` only when a document has both a finite population and a
 sample drawn from it (survey sampling, finite-population causal estimands with a sampled subset), with `n` the
 units analyzed. Otherwise always `n`, including design-based experiments where every unit is in the experiment.
-This keeps capital `N` free for a random sample size, such as a stopping time in a sequential test. (Imbens and
-Rubin's own use of `N` is unverified; the Zotero PDF reader needs PyMuPDF.)
+This keeps capital `N` free for a random sample size, such as a stopping time in a sequential test.
+
+Checked 2026-10-28 in Imbens and Rubin (2015), Zotero `DE7JUMQZ`, chapter 6: they use the opposite
+convention. The experiment has "a finite population of size *N*", with `N_t` treated and `N_c` control units,
+and the finite-sample estimand is `τ_fs`. In section 6.7 the superpopulation has size `N_sp`, the experiment is a
+"finite sample of size *N*" drawn from it, and the superpopulation estimand is `τ_sp`. So Imbens and Rubin always
+use `N` for the units analyzed and mark the larger population with a subscript. The house rule follows survey
+sampling instead (Cochran: `N` population, `n` sample). When quoting Imbens and Rubin, say so, or translate their
+`N`, `N_t`, `N_c`, `N_sp` to `n`, `n_1`, `n_0`, `N`.
 
 **Decided 2026-10-28 (Jeff): indicator.** Blackboard 1 via the macro `\ind`, written `\ind\{W_i = 1\}`. Rejected:
 `\mathbf{1}` (clashes with the vector of ones), `I(·)` (Fisher information, identity), the Iverson bracket `[A]`
