@@ -121,11 +121,11 @@ transformations need subscripts; clashes with Style C's use of tilde for a secon
 
 ## Choosing
 
-The choice is C as the default plus, at most, an ML profile (A's `N`/`D` and Murphy's `\mathcal{D}` in
-ML-only documents). D survives as permitted shorthand inside C, not as a separate profile. Capitals for random
+The choice is C as the default plus an ML profile (A's `N`/`D` and Murphy's `\mathcal{D}` in ML-only
+documents). **Decided 2026-10-28 (Jeff): keep the ML profile.** D survives as permitted shorthand inside C, not as a separate profile. Capitals for random
 variables are supported by Hernán-Robins, Bertsekas, Carpenter, the Stan Functions Reference and Murphy's
-appendix. Still open: the sample-size letters, the indicator, the potential-outcome notation, and whether the
-ML profile is worth keeping (see survey section 5).
+appendix. Still open: the sample-size letters outside MCMC (core and ML profile) and the indicator (see survey
+section 5). The potential-outcome notation was decided 2026-10-27 (Style C, item 3).
 
 ## Plan for a skill
 
