@@ -1,0 +1,16 @@
+---
+title: "House style: the four test formulas"
+filters:
+  - notation
+---
+
+1. OLS: $\hat{\boldsymbol\beta} = (\mathbf{X}^\T\mathbf{X})^{-1}\mathbf{X}^\T\mathbf{Y}$, with
+   $\hat{\boldsymbol\beta} \pto \boldsymbol\beta$.
+2. Logistic log-likelihood:
+   $$\ell(\boldsymbol\beta) = \sum_{i=1}^{n}\big[Y_i\log\sigma(\mathbf{X}_i^\T\boldsymbol\beta) + (1-Y_i)\log(1-\sigma(\mathbf{X}_i^\T\boldsymbol\beta))\big], \qquad \hat{\boldsymbol\beta} = \argmax_{\boldsymbol\beta} \ell(\boldsymbol\beta)$$
+3. Average treatment effect: $\tau = \E[Y_i(1) - Y_i(0)]$, observed $Y_i = Y_i(W_i)$, with
+   $Y_i(w) \indep W_i \mid \mathbf{X}_i$ and $\var[\hat\tau] = \se(\hat\tau)^2$.
+4. Posterior: $p_{\Theta \mid Y}(\theta \mid y) \propto p_{Y \mid \Theta}(y \mid \theta)\, p_\Theta(\theta)$, with
+   $Y_i \iid \Normal(\mu, \sigma)$ and replicated data $Y^{\rep}$.
+
+Also: $\int_\R \e^{\ii t x} f_X(x) \dd x$, $\tr(\mathbf{A})$, $\cov[X, Y]$, $\hat\tau \dto \Normal(0, 1)$.

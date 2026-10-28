@@ -1,7 +1,7 @@
 # math-notation-plugin
 
-Tools for Jeff's math notation house style. The first part is color-coded equations: one equation, a few
-colored terms, and a sentence that names each term in the same color.
+Tools for Jeff's math notation house style: macro preambles for the house style and its ML profile, and
+color-coded equations (one equation, a few colored terms, and a sentence that names each term in the same color).
 
 ```
 /plugin install math-notation-plugin@jrnold-plugin-marketplace
@@ -15,6 +15,11 @@ colored terms, and a sentence that names each term in the same color.
 | `tools/colorterms/latex/colorterms.sty` | The same macros for plain LaTeX, with a `monochrome` option. |
 | `tools/colorterms/colorterms.py` | `check` (contrast and color-vision report), `expand` (for Obsidian and GitHub), `latex` (preamble lines), `install` (copy the extension or .sty into a project). |
 | `tools/colorterms/examples/` | The DFT in Quarto, LaTeX and Markdown. |
+| `tools/notation/_extensions/notation/macros.json` | House-style macros (`\E`, `\var`, `\cov`, `\T`, `\dd`, `\indep`, `\Normal`, ...) for the `house` profile and the `ml` profile. Source of truth. |
+| `tools/notation/_extensions/notation/` | Quarto extension and Pandoc Lua filter that defines the macros for HTML (MathJax, KaTeX), PDF, and expands them in place for Typst, Word and GitHub Markdown. |
+| `tools/notation/latex/jrnotation.sty` | Generated LaTeX package: `\usepackage{jrnotation}`, or `[ml]` for the ML profile. |
+| `tools/notation/obsidian/` | Generated preambles for Obsidian's Extended MathJax plugin (`preamble.sty`, `preamble-ml.sty`). |
+| `tools/notation/build.py` | Regenerates the `.sty` and Obsidian preambles from `macros.json` (`--check` to test). |
 
 Research behind the rules is in `~/jrnold-projects/math-notation/docs/notes/color-equations.md`.
 
@@ -30,6 +35,22 @@ quarto render $CT/examples/dft.qmd                 # after installing the extens
 
 `colorterms.py` is a uv script (`pyyaml` is its only dependency).
 
+## Notation macros
+
+Styles have names, not letters: the **house style** is the default; the **ML profile** adds Murphy's `N`, `D` and
+`\D` for ML-only documents; the **Bayesian shorthand** (BDA's `p(y | θ)`) is allowed inside the house style and
+needs no macros. The **ML textbook** and **econometrics textbook** styles were rejected candidates and have no
+preamble. Rationale: `~/jrnold-projects/math-notation/docs/notes/candidate-styles.md`.
+
+| Target | Setup |
+|---|---|
+| Quarto | `cp -R tools/notation/_extensions/notation <project>/_extensions/`, then `filters: [notation]` and optionally `notation-profile: ml` in the front matter. |
+| LaTeX | Copy `jrnotation.sty` next to the document; `\usepackage{jrnotation}` or `\usepackage[ml]{jrnotation}`, after `unicode-math` if you use it. |
+| Obsidian | Install Extended MathJax and copy `obsidian/preamble.sty` (or `preamble-ml.sty`, renamed) to the vault root as `preamble.sty`. |
+
+To add or change a macro, edit `macros.json` (body must work in LaTeX, MathJax and KaTeX; add a `use` example),
+run `python3 tools/notation/build.py`, and run the tests.
+
 ## Tests
 
 ```bash
@@ -40,6 +61,11 @@ The filter tests need `pandoc`, the render test needs `quarto`, and the package 
 skipped if missing.
 
 ## Gotchas
+
+- Notation: Quarto's PDF engine (LuaLaTeX with unicode-math) ignores `\boldsymbol`; the preamble maps it to
+  `\symbfit`. `amssymb` clashes with unicode-math, so the `.sty` loads it only without unicode-math.
+- Notation: symbol macros (`\R`, `\T`, `\e`, ...) have braced bodies so `\int_\R` and `X^\T` work.
+- Notation: KaTeX needs `\gdef` to share macros across formulas; the filter picks `\def` or `\gdef` by math method.
 
 - KaTeX ignores `\class` unless `trust` is set, so KaTeX output uses `\color` with the light colors only: no
   dark-mode variant, no hover tip.

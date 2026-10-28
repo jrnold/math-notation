@@ -1,0 +1,12 @@
+---
+title: "ML profile"
+filters:
+  - notation
+notation-profile: ml
+---
+
+Training data $\D = \{(\mathbf{x}_n, y_n)\}_{n=1}^{N}$ with $\mathbf{x}_n \in \R^D$.
+
+$$\hat{\mathbf{w}} = \argmin_{\mathbf{w}} \frac{1}{N}\sum_{n=1}^{N} \ell\big(y_n, \softmax(\mathbf{W}^\T \mathbf{x}_n)\big) + \lambda D_{\KL}(q \,\|\, p)$$
+
+Activations: $\relu(x)$, $\sigmoid(\mathbf{w}^\T \mathbf{x})$; expectation $\E_{\mathbf{x} \sim p}[f(\mathbf{x})]$.
