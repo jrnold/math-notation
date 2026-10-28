@@ -47,7 +47,7 @@ local function load_palette()
   return pandoc.json.decode(text, false).colors
 end
 
-local terms = {}   -- key -> {light, dark, label (string), label_inlines}
+local terms = {} -- key -> {light, dark, label (string), label_inlines}
 local mode = "auto"
 
 local function is_format(name)
@@ -108,7 +108,11 @@ local function read_meta(meta)
   local keys = {}
   for key, entry in pairs(meta.colorterms) do
     if not key:match("^[%a][%w_-]*$") then
-      error("colorterms: term key '" .. key .. "': use letters, digits, '-' or '_', starting with a letter")
+      error(
+        "colorterms: term key '"
+          .. key
+          .. "': use letters, digits, '-' or '_', starting with a letter"
+      )
     end
     local color = trim(pandoc.utils.stringify(entry.color or ""))
     local light, dark
@@ -120,7 +124,8 @@ local function read_meta(meta)
     else
       error("colorterms: term '" .. key .. "' has unknown color '" .. color .. "'")
     end
-    local label_inlines = entry.label and pandoc.Inlines(entry.label) or pandoc.Inlines({ pandoc.Str(key) })
+    local label_inlines = entry.label and pandoc.Inlines(entry.label)
+      or pandoc.Inlines({ pandoc.Str(key) })
     terms[key] = {
       light = light,
       dark = dark,
@@ -138,16 +143,34 @@ local function read_meta(meta)
     for _, key in ipairs(keys) do
       -- light-dark() follows the page's color-scheme (Pandoc's template sets "light dark");
       -- body.quarto-dark covers Quarto's dark theme
-      table.insert(css, string.format(".term-%s { color: %s; color: light-dark(%s, %s); }",
-        key, terms[key].light, terms[key].light, terms[key].dark))
-      table.insert(css, string.format("body.quarto-dark .term-%s { color: %s; }", key, terms[key].dark))
+      table.insert(
+        css,
+        string.format(
+          ".term-%s { color: %s; color: light-dark(%s, %s); }",
+          key,
+          terms[key].light,
+          terms[key].light,
+          terms[key].dark
+        )
+      )
+      table.insert(
+        css,
+        string.format("body.quarto-dark .term-%s { color: %s; }", key, terms[key].dark)
+      )
     end
     table.insert(css, "</style>")
     header = add_header("html", table.concat(css, "\n"))
   elseif t == "latex" then
     local tex = { "\\usepackage{xcolor}" }
     for _, key in ipairs(keys) do
-      table.insert(tex, string.format("\\definecolor{term-%s}{HTML}{%s}", key, terms[key].light:gsub("#", ""):upper()))
+      table.insert(
+        tex,
+        string.format(
+          "\\definecolor{term-%s}{HTML}{%s}",
+          key,
+          terms[key].light:gsub("#", ""):upper()
+        )
+      )
     end
     table.insert(tex, "\\providecommand{\\term}[2]{{\\color{term-#1}#2}}")
     table.insert(tex, "\\providecommand{\\termtext}[2]{\\textcolor{term-#1}{#2}}")
@@ -169,7 +192,9 @@ end
 local function lookup(key)
   local t = terms[key]
   if not t then
-    error("colorterms: '" .. key .. "' is used but not defined under colorterms in the front matter")
+    error(
+      "colorterms: '" .. key .. "' is used but not defined under colorterms in the front matter"
+    )
   end
   return t
 end
@@ -245,7 +270,8 @@ local function colored(key, inlines)
     out:insert(pandoc.RawInline("latex", "}"))
     return out
   elseif t == "typst" then
-    local out = pandoc.Inlines({ pandoc.RawInline("typst", '#text(fill: rgb("' .. term.light .. '"))[') })
+    local out =
+      pandoc.Inlines({ pandoc.RawInline("typst", '#text(fill: rgb("' .. term.light .. '"))[') })
     out:extend(inlines)
     out:insert(pandoc.RawInline("typst", "]"))
     return out
@@ -284,7 +310,8 @@ local function Div(el)
   for _, key in ipairs(keys) do
     -- the swatch carries the color; the label stays in body color so it reads in any mode
     -- Latin Modern has no ■, so LaTeX draws a rule
-    local mark = target() == "latex" and pandoc.RawInline("latex", "\\rule{0.7em}{0.7em}") or pandoc.Str("■")
+    local mark = target() == "latex" and pandoc.RawInline("latex", "\\rule{0.7em}{0.7em}")
+      or pandoc.Str("■")
     local swatch = colored(key, pandoc.Inlines({ mark }))
     local line = pandoc.Inlines(swatch)
     line:insert(pandoc.Space())

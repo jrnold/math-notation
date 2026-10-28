@@ -53,7 +53,8 @@ local function body_for(m)
 end
 
 local function Meta(meta)
-  local profile = meta["notation-profile"] and pandoc.utils.stringify(meta["notation-profile"]) or "house"
+  local profile = meta["notation-profile"] and pandoc.utils.stringify(meta["notation-profile"])
+    or "house"
   local data = load_profiles()
   local profiles = data.profiles
   if not profiles[profile] then
