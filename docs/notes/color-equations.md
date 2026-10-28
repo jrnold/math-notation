@@ -20,16 +20,20 @@ Tooling for all of this is the `color-equations` skill in `math-notation-plugin`
 **Stuart Riffle, "Understanding the Fourier Transform" (2011).** The canonical example. Riffle colored each part
 of the discrete Fourier transform (energy, frequency, spin, signal, circle, average) and put one sentence under
 it in the same colors: "To find the energy at a particular frequency, spin your signal around a circle at that
-frequency, and average a bunch of points along that path." The original is gone, including from the Wayback
-Machine. Matt Adereth's 2013 post reproduces it and shows the MathJax `\color` mechanics [checked, via
-Adereth].
+frequency, and average a bunch of points along that path." [checked, quote read from the original image] The
+live site (#AltDevBlogADay) is gone, but the Wayback Machine has it (snapshot 2012-04-18, linked from
+BetterExplained); an earlier search summary that said otherwise was wrong. Note that Riffle uses six colors,
+with frequency colored in three places, which is more than CE1 allows: the canonical example works because each
+color is named in the sentence, not because it is sparse. Matt Adereth's 2013 post reproduces it in MathJax with
+`\definecolor` and `\color` [checked].
 
 **Kalid Azad, BetterExplained "Colorized Math Equations."** A set of common formulas, each colored term by
-term with a plain-English reading, plus a LaTeX template. Widely cited as an inspiration [secondary; page not
-read].
+term with a plain-English reading, plus a LaTeX template. It starts from Riffle's diagram and argues that the
+plain-English description forces an analogy ("energy," "path," "spin") that the equation never states [checked].
 
 **Math for Love, "Use color" (2011).** A teacher's argument for coloring equations in class, prompted by the
-Fourier post [secondary].
+Fourier post. It points out that the symbols for "take an average" are spread across the whole DFT, which
+color gathers back together [checked].
 
 **Amit Patel, Red Blob Games, "Equation formatting" (2019, updated 2025)** [checked]. The most useful single
 source because it records what failed. On the Lotka-Volterra equations:
@@ -158,7 +162,14 @@ Not built: a Vale or lint check for CE1-CE3. These need judgment and live in the
 
 ## Sources
 
-- Adereth, M. (2013). "Colorful equations." https://adereth.github.io/blog/2013/11/29/colorful-equations/
+Papers are in the Zotero `math-notation` collection: Head et al. `49QX7R25` (no PDF; ACM paywall), Dillon
+Thomas et al. `JEC5ELT7` (PDF attached), Reisslein et al. `NFMHZLRK` (no PDF; IEEE paywall). Full-text
+clippings of the web sources (Riffle via Wayback, Adereth, BetterExplained, Math for Love, Red Blob, Migdał's
+README) are in the vault `Clippings/`, added 2026-10-28.
+
+- Riffle, S. (2011). "Understanding the Fourier transform." #AltDevBlogADay. Wayback: https://web.archive.org/web/20120418231513/http://www.altdevblogaday.com/2011/05/17/understanding-the-fourier-transform/
+
+- Adereth, M. (2013). "Colorful Equations with MathJax." https://adereth.github.io/blog/2013/11/27/colorful-equations/
 - Azad, K. "Colorized Math Equations." https://betterexplained.com/articles/colorized-math-equations/
 - Math for Love (2011). "Use color." https://mathforlove.com/2011/10/use-color/
 - Patel, A. (2019, updated 2025). "Equation formatting." https://www.redblobgames.com/x/1913-equation-formatting/
