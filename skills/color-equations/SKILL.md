@@ -30,7 +30,7 @@ One key per term. Prefer palette names; keep the same key and color everywhere i
 ```yaml
 colorterms:
   energy:  {color: blue,       label: "energy at frequency $k$"}
-  spin:    {color: vermillion, label: "spin around the circle"}
+  spin:    {color: vermilion, label: "spin around the circle"}
   signal:  {color: green,      label: "the signal"}
   average: {color: purple,     label: "average over the points"}
 ```

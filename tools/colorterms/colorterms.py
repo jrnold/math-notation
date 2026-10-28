@@ -9,7 +9,7 @@ A term spec maps a key to a color and a label:
 
     colorterms:
       energy: {color: blue, label: "energy at frequency k"}
-      signal: {color: vermillion, label: "the signal"}
+      signal: {color: vermilion, label: "the signal"}
 
 `color` is a palette name (see palette.json) or a hex code; a hex code may carry a `dark:` variant for
 dark backgrounds. The spec lives in a YAML file or in a Markdown/Quarto file's front matter.
