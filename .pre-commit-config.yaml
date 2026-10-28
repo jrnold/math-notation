@@ -77,3 +77,18 @@ repos:
         language: system
         files: (^|/)(\.claude-plugin/[^/]+\.json|SKILL\.md|agents/[^/]+\.md|commands/[^/]+\.md)$
         pass_filenames: false
+
+  - repo: https://github.com/JohnnyMorganz/StyLua
+    rev: v2.6.0
+    hooks:
+      - id: stylua-github
+
+  - repo: local
+    hooks:
+      # Homebrew's luacheck: the upstream hook builds against Lua 5.5, which luacheck 1.2 can't
+      # load, and Homebrew's selene can't parse Lua 5.4.
+      - id: luacheck
+        name: luacheck
+        entry: luacheck
+        language: system
+        types: [lua]

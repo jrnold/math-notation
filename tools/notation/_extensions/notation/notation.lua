@@ -8,7 +8,7 @@ Front matter:
 Output by format:
   HTML (MathJax)  a hidden \def block at the top of the body; MathJax keeps definitions page-wide
   HTML (KaTeX)    the same with \gdef, which KaTeX needs to share macros across expressions
-  LaTeX / PDF     \newcommand lines in the header (a clash with another package is an error, on purpose)
+  LaTeX / PDF     \newcommand lines in the header (a clash with a package is an error, on purpose)
   other           macros expanded in place in each formula (Typst, Word, GitHub Markdown)
 ]]
 
