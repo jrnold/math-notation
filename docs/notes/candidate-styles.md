@@ -132,3 +132,6 @@ ML profile is worth keeping (see survey section 5).
 One notation table per style as data, a shared macro preamble (`\E`, `\var`, `\cov`, `\Pr`, upright-T transpose, `\mathrm{d}`),
 and a checker for the common failures: `i` used as both imaginary unit and index, prime used for both
 transpose and derivative, undefined symbols, mixed `X'` and `X^{\mathrm{T}}`.
+
+The skill lives in `math-notation-plugin` in `~/jrnold-plugin-marketplace` (branch `math-notation-plugin`). Its
+first part, color-coded equations, is built: see `color-equations.md`.
