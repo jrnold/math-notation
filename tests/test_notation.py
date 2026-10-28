@@ -1,4 +1,4 @@
-"""Tests for the notation macros: the generated files, the LaTeX package and the Pandoc/Quarto filter."""
+"""Tests for the notation macros: generated files, LaTeX package and Pandoc/Quarto filter."""
 
 import json
 import re
@@ -32,7 +32,8 @@ def test_generated_files_up_to_date():
 
 
 def test_names_unique_and_profiles_disjoint():
-    assert len(HOUSE) == len(set(HOUSE)) and len(ML) == len(set(ML))
+    assert len(HOUSE) == len(set(HOUSE))
+    assert len(ML) == len(set(ML))
     assert not set(HOUSE) & set(ML)
     for name in HOUSE + ML:
         assert re.fullmatch(r"[A-Za-z]+", name), name
@@ -64,7 +65,7 @@ def usage_doc(option: str, profiles: list[str], extra: str = "") -> str:
 
 @needs_latex
 @pytest.mark.parametrize(
-    "engine, option, profiles, extra",
+    ("engine", "option", "profiles", "extra"),
     [
         ("pdflatex", "", ["house"], ""),
         ("pdflatex", "[ml]", ["house", "ml"], "\\usepackage{mathtools}\n\\usepackage{bm}\n"),
@@ -90,7 +91,8 @@ def test_sty_compiles_every_usage(tmp_path, engine, option, profiles, extra):
 def test_ml_macros_absent_without_option(tmp_path):
     shutil.copy(TOOL / "latex" / "jrnotation.sty", tmp_path)
     (tmp_path / "doc.tex").write_text(
-        "\\documentclass{article}\\usepackage{jrnotation}\\begin{document}\\ifdefined\\KL\\BAD\\fi ok\\end{document}"
+        "\\documentclass{article}\\usepackage{jrnotation}"
+        "\\begin{document}\\ifdefined\\KL\\BAD\\fi ok\\end{document}"
     )
     r = subprocess.run(
         ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "doc.tex"],
@@ -108,7 +110,8 @@ DOC = """---
 {meta}
 ---
 
-$\\E[X] + \\int_\\R \\e^{{x}} \\dd x$ and $\\argmin_\\theta \\KL$ and $\\mathbf{{X}}^\\T$ and $\\exp(x)$
+$\\E[X] + \\int_\\R \\e^{{x}} \\dd x$ and $\\argmin_\\theta \\KL$
+and $\\mathbf{{X}}^\\T$ and $\\exp(x)$
 """
 
 
@@ -133,7 +136,8 @@ def test_filter_mathjax_defs_block():
 @needs_pandoc
 def test_filter_katex_uses_gdef_and_ml_profile():
     out = pandoc("html", "--math-method=katex", meta="notation-profile: ml").stdout
-    assert "\\gdef\\E{\\operatorname{E}}" in out and "\\gdef\\KL{\\operatorname{KL}}" in out
+    assert "\\gdef\\E{\\operatorname{E}}" in out
+    assert "\\gdef\\KL{\\operatorname{KL}}" in out
 
 
 @needs_pandoc
@@ -166,7 +170,8 @@ def test_indicator_body_per_target():
 @needs_pandoc
 def test_filter_unknown_profile_fails():
     r = pandoc("html", meta="notation-profile: econ")
-    assert r.returncode != 0 and "unknown notation-profile" in r.stderr
+    assert r.returncode != 0
+    assert "unknown notation-profile" in r.stderr
 
 
 @pytest.mark.skipif(shutil.which("quarto") is None, reason="quarto not installed")

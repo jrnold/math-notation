@@ -11,12 +11,13 @@ A term spec maps a key to a color and a label:
       energy: {color: blue, label: "energy at frequency k"}
       signal: {color: vermilion, label: "the signal"}
 
-`color` is a palette name (see palette.json) or a hex code; a hex code may carry a `dark:` variant for
-dark backgrounds. The spec lives in a YAML file or in a Markdown/Quarto file's front matter.
+`color` is a palette name (see palette.json) or a hex code; a hex code may carry a `dark:`
+variant for dark backgrounds. The spec lives in a YAML file or in a Markdown/Quarto file's
+front matter.
 
 Commands:
-    check SPEC              contrast and color-vision checks for the spec's colors (or the whole palette)
-    expand FILE             rewrite \\term{key}{...} and [text]{term=key} for KaTeX/MathJax-only targets
+    check SPEC              contrast and color-vision checks (the spec's colors, or the palette)
+    expand FILE             rewrite \\term{key}{...} and [text]{term=key} for KaTeX/MathJax targets
     latex SPEC              print \\definecolor lines for a LaTeX preamble using colorterms.sty
     install quarto|latex DIR  copy the Quarto extension or the .sty into a project
 """
@@ -74,7 +75,8 @@ def hex_to_rgb(code: str) -> tuple[float, float, float]:
         code = "".join(c * 2 for c in code)
     if not re.fullmatch(r"[0-9a-fA-F]{6}", code):
         raise ValueError(f"not a hex color: #{code}")
-    return tuple(int(code[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    r, g, b = (int(code[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return (r, g, b)
 
 
 def to_linear(c: float) -> float:
@@ -82,7 +84,8 @@ def to_linear(c: float) -> float:
 
 
 def linear_rgb(code: str) -> tuple[float, float, float]:
-    return tuple(to_linear(c) for c in hex_to_rgb(code))
+    r, g, b = hex_to_rgb(code)
+    return (to_linear(r), to_linear(g), to_linear(b))
 
 
 def luminance(code: str) -> float:
@@ -112,12 +115,13 @@ def simulate(code: str, kind: str | None) -> tuple[float, float, float]:
     if kind is None:
         return lin
     m = CVD_MATRICES[kind]
-    return tuple(min(1.0, max(0.0, sum(m[i][j] * lin[j] for j in range(3)))) for i in range(3))
+    r, g, b = (min(1.0, max(0.0, sum(m[i][j] * lin[j] for j in range(3)))) for i in range(3))
+    return (r, g, b)
 
 
 def distance(a: str, b: str, kind: str | None = None) -> float:
     pa, pb = oklab(simulate(a, kind)), oklab(simulate(b, kind))
-    return sum((x - y) ** 2 for x, y in zip(pa, pb)) ** 0.5
+    return sum((x - y) ** 2 for x, y in zip(pa, pb, strict=True)) ** 0.5
 
 
 # ---------------------------------------------------------------- specs
@@ -143,12 +147,12 @@ def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
     """Map each term key to {light, dark, label}, resolving palette names."""
     palette = palette if palette is not None else load_palette()
     terms = {}
-    for key, entry in spec.items():
+    for key, raw in spec.items():
         if not re.fullmatch(r"[A-Za-z][\w-]*", str(key)):
             raise ValueError(
                 f"term key {key!r}: use letters, digits, '-' or '_', starting with a letter"
             )
-        entry = entry or {}
+        entry = raw or {}
         color = str(entry.get("color", "")).strip()
         if not color:
             raise ValueError(f"term {key!r} has no color")
@@ -159,7 +163,8 @@ def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
             light, dark = color, str(entry.get("dark", color))
         else:
             raise ValueError(
-                f"term {key!r}: unknown color {color!r}; use one of {', '.join(palette)} or a hex code"
+                f"term {key!r}: unknown color {color!r}; "
+                f"use one of {', '.join(palette)} or a hex code"
             )
         terms[str(key)] = {"light": light, "dark": dark, "label": str(entry.get("label", key))}
     return terms
@@ -182,7 +187,8 @@ def check(terms: dict[str, dict]) -> tuple[list[str], list[str]]:
             )
         if cd < MIN_CONTRAST:
             problems.append(
-                f"{key}: dark variant {t['dark']} has contrast {cd:.1f}:1 on {DARK_BG} (need {MIN_CONTRAST}:1)"
+                f"{key}: dark variant {t['dark']} has contrast {cd:.1f}:1 on {DARK_BG} "
+                f"(need {MIN_CONTRAST}:1)"
             )
     for (ka, a), (kb, b) in itertools.combinations(terms.items(), 2):
         for kind in [None, *CVD_MATRICES]:
@@ -191,11 +197,13 @@ def check(terms: dict[str, dict]) -> tuple[list[str], list[str]]:
                 if d < MIN_CVD_DISTANCE:
                     who = kind or "normal vision"
                     problems.append(
-                        f"{ka} vs {kb}: {mode} colors are hard to tell apart under {who} (OKLab distance {d:.3f})"
+                        f"{ka} vs {kb}: {mode} colors are hard to tell apart under {who} "
+                        f"(OKLab distance {d:.3f})"
                     )
     if len(terms) > 4:
         notes.append(
-            f"{len(terms)} colored terms; more than 4 tends to distract (color only the terms the prose discusses)"
+            f"{len(terms)} colored terms; more than 4 tends to distract "
+            "(color only the terms the prose discusses)"
         )
     return problems, notes
 
@@ -227,7 +235,7 @@ def match_brace(text: str, start: int) -> int:
 
 
 def expand_math(text: str, terms: dict[str, dict]) -> str:
-    """Rewrite \\term{key}{body} as {\\color{#hex}body}, which KaTeX, MathJax and GitHub all render."""
+    """Rewrite \\term{key}{body} as {\\color{#hex}body}, which KaTeX, MathJax and GitHub render."""
     out, pos = [], 0
     while m := TERM_RE.search(text, pos):
         key = m.group(1).strip()
@@ -306,7 +314,8 @@ def cmd_check(args) -> int:
             print(f"  {p}")
         return 1
     print(
-        "\nOK: every color passes contrast, and every pair stays distinct under simulated color-vision deficiency."
+        "\nOK: every color passes contrast, and every pair stays distinct under simulated "
+        "color-vision deficiency."
     )
     return 0
 
@@ -369,7 +378,8 @@ def main(argv: list[str] | None = None) -> int:
         "--prose",
         choices=["html", "math", "plain"],
         default="html",
-        help="colored prose as an HTML span (Obsidian), inline math (GitHub strips styles), or plain text",
+        help="colored prose as an HTML span (Obsidian), inline math (GitHub strips styles), "
+        "or plain text",
     )
     e.add_argument(
         "--keep-spec", action="store_true", help="keep the colorterms block in the front matter"

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "_extensions" / "notation" / "macros.json"
@@ -18,33 +19,35 @@ OBSIDIAN = HERE / "obsidian"
 HEADER = "% Generated from _extensions/notation/macros.json by build.py; do not edit.\n"
 
 
-def load() -> dict:
+def load() -> dict[str, Any]:
     return json.loads(SOURCE.read_text())
 
 
-def load_profiles() -> dict:
+def load_profiles() -> dict[str, Any]:
     return load()["profiles"]
 
 
-def body(m: dict, target: str) -> str:
+def body(m: dict[str, Any], target: str) -> str:
     """The macro body for a target ("latex", "katex"); "body" serves MathJax and everything else."""
-    return m.get("bodies", {}).get(target, m["body"])
+    return str(m.get("bodies", {}).get(target, m["body"]))
 
 
-def define(m: dict, target: str = "mathjax") -> str:
+def define(m: dict[str, Any], target: str = "mathjax") -> str:
     comment = f"  % {m['doc']}" if m["doc"] else ""
     return f"\\newcommand{{\\{m['name']}}}{{{body(m, target)}}}{comment}"
 
 
-def sty(data: dict) -> str:
+def sty(data: dict[str, Any]) -> str:
     profiles = data["profiles"]
     lines = [
         "\\NeedsTeXFormat{LaTeX2e}",
         "\\ProvidesPackage{jrnotation}[2026/10/28 v0.1 House-style math macros]",
         HEADER.rstrip(),
-        "% Usage: \\usepackage{jrnotation} for the house style; \\usepackage[ml]{jrnotation} adds the ML profile.",
+        "% Usage: \\usepackage{jrnotation} for the house style; "
+        "\\usepackage[ml]{jrnotation} adds the ML profile.",
         "\\RequirePackage{amsmath}",
-        "% amssymb clashes with unicode-math, which already provides \\mathbb; load this package after unicode-math",
+        "% amssymb clashes with unicode-math, which already provides \\mathbb; "
+        "load this package after unicode-math",
         "\\@ifpackageloaded{unicode-math}{}{\\RequirePackage{amssymb}}",
         "\\newif\\ifjrnotation@ml",
         "\\DeclareOption{ml}{\\jrnotation@mltrue}",
@@ -64,8 +67,11 @@ def sty(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def obsidian(profiles: dict, names: list[str]) -> str:
-    """A preamble for Obsidian's Extended MathJax plugin; MathJax lets \\newcommand redefine built-ins."""
+def obsidian(profiles: dict[str, Any], names: list[str]) -> str:
+    """A preamble for Obsidian's Extended MathJax plugin.
+
+    MathJax lets \\newcommand redefine built-ins, so no clash check is needed.
+    """
     lines = [HEADER.rstrip()]
     for name in names:
         lines.append(f"% {name}: {profiles[name]['description']}")

@@ -1,4 +1,4 @@
-"""Tests for colorterms: the palette, the Python CLI, the Pandoc/Quarto Lua filter and the LaTeX package."""
+"""Tests for colorterms: palette, CLI, Pandoc/Quarto Lua filter and LaTeX package."""
 
 import re
 import shutil
@@ -15,7 +15,7 @@ FILTER = EXT / "colorterms.lua"
 EXAMPLES = TOOL / "examples"
 sys.path.insert(0, str(TOOL))
 
-import colorterms as ct
+import colorterms as ct  # noqa: E402  (importable only after the sys.path insert above)
 
 SPEC = {
     "energy": {"color": "blue", "label": "energy"},
@@ -61,7 +61,8 @@ def test_check_flags_low_contrast_and_red_green():
     )
     text = "\n".join(problems)
     assert "pale: #F0E442 has contrast" in text
-    assert "red vs green" in text and "deuteranopia" in text
+    assert "red vs green" in text
+    assert "deuteranopia" in text
 
 
 def test_contrast_reference_values():
@@ -74,12 +75,13 @@ def test_contrast_reference_values():
 
 def test_resolve_palette_name_and_hex():
     terms = ct.resolve(SPEC)
-    assert terms["energy"]["light"] == "#0072B2" and terms["energy"]["dark"] == "#56B4E9"
+    assert terms["energy"]["light"] == "#0072B2"
+    assert terms["energy"]["dark"] == "#56B4E9"
     assert terms["signal"] == {"light": "#C24E00", "dark": "#F28A4B", "label": "the signal"}
 
 
 @pytest.mark.parametrize(
-    "spec, msg",
+    ("spec", "msg"),
     [
         ({"x": {"color": "chartreuse"}}, "unknown color"),
         ({"x": {}}, "no color"),
@@ -120,7 +122,7 @@ def test_expand_errors():
 
 
 @pytest.mark.parametrize(
-    "mode, expected",
+    ("mode", "expected"),
     [
         ("html", 'the <span style="color:#0072B2">energy</span>'),
         ("math", r"the $\textcolor{#0072B2}{\text{energy}}$"),
@@ -140,7 +142,9 @@ def test_strip_spec_keeps_other_front_matter():
 def test_cli_expand_example(capsys):
     assert ct.main(["expand", str(EXAMPLES / "dft.md")]) == 0
     out = capsys.readouterr().out
-    assert r"{\color{#0072B2}X_k}" in out and "colorterms" not in out and r"\term" not in out
+    assert r"{\color{#0072B2}X_k}" in out
+    assert "colorterms" not in out
+    assert r"\term" not in out
 
 
 def test_latex_preamble():
@@ -179,14 +183,13 @@ The [energy]{term=energy} and [signal]{.keep term=signal}.
 
 def pandoc(to, *args, mode=""):
     doc = DOC.replace("MODE", f"colorterms-mode: {mode}" if mode else "")
-    r = subprocess.run(
+    return subprocess.run(
         ["pandoc", "-f", "markdown", "-t", to, "--wrap=none", "--lua-filter", str(FILTER), *args],
         input=doc,
         capture_output=True,
         text=True,
         check=False,
     )
-    return r
 
 
 @needs_pandoc
@@ -203,7 +206,8 @@ def test_filter_mathjax():
 @needs_pandoc
 def test_filter_katex():
     out = pandoc("html", "--math-method=katex").stdout
-    assert r"{\color{#0072B2}X_k}" in out and r"\class" not in out
+    assert r"{\color{#0072B2}X_k}" in out
+    assert r"\class" not in out
 
 
 @needs_pandoc
@@ -226,7 +230,9 @@ def test_filter_typst_colors_prose_only():
 @needs_pandoc
 def test_filter_monochrome():
     out = pandoc("html", "--math-method=mathjax", mode="monochrome").stdout
-    assert r"\term" not in out and r"\class" not in out and "#0072B2" not in out
+    assert r"\term" not in out
+    assert r"\class" not in out
+    assert "#0072B2" not in out
     assert "{X_k}" in out
 
 
@@ -239,7 +245,8 @@ def test_filter_undefined_term_fails():
         text=True,
         check=False,
     )
-    assert r.returncode != 0 and "'b' is used but not defined" in r.stderr
+    assert r.returncode != 0
+    assert "'b' is used but not defined" in r.stderr
 
 
 @pytest.mark.skipif(shutil.which("quarto") is None, reason="quarto not installed")
@@ -255,7 +262,8 @@ def test_quarto_renders_example(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     html = (tmp_path / "dft.html").read_text()
-    assert r"\class{term term-energy}" in html and ".term-energy" in html
+    assert r"\class{term term-energy}" in html
+    assert ".term-energy" in html
 
 
 # ---------------------------------------------------------------- LaTeX package
