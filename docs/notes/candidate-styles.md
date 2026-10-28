@@ -132,9 +132,17 @@ documents). **Decided 2026-10-28 (Jeff): keep the ML profile.** The Bayesian sho
 variables are supported by Hernán-Robins, Bertsekas, Carpenter, the Stan Functions Reference and Murphy's
 appendix. **Decided 2026-10-28 (Jeff): sample-size letters.** House style: `n` observations or units, `p` covariates. ML
 profile: `N` examples, `D` features, with calligraphic `\mathcal{D}` for the dataset. MCMC (unchanged): `n`, `S`
-draws, `C` chains. Not yet decided: whether capital `N` may mean a finite population size in causal work, with
-`n` the sample. Still open: the indicator (see survey
-section 5). The potential-outcome notation was decided 2026-10-27 (house style, item 3).
+draws, `C` chains. **Decided 2026-10-28 (Jeff): capital `N`.** Use `N` only when a document has both a finite population and a
+sample drawn from it (survey sampling, finite-population causal estimands with a sampled subset), with `n` the
+units analyzed. Otherwise always `n`, including design-based experiments where every unit is in the experiment.
+This keeps capital `N` free for a random sample size, such as a stopping time in a sequential test. (Imbens and
+Rubin's own use of `N` is unverified; the Zotero PDF reader needs PyMuPDF.)
+
+**Decided 2026-10-28 (Jeff): indicator.** Blackboard 1 via the macro `\ind`, written `\ind\{W_i = 1\}`. Rejected:
+`\mathbf{1}` (clashes with the vector of ones), `I(·)` (Fisher information, identity), the Iverson bracket `[A]`
+(clashes with the square brackets of `\E[·]` and `\Pr[·]`), `\chi_A` (chi-square). The glyph differs by renderer
+and the macro hides that: `\mathbb{1}` in MathJax, the character `𝟙` in KaTeX, `\symbb{1}` under unicode-math,
+dsfont's `\mathds{1}` under pdfLaTeX. The potential-outcome notation was decided 2026-10-27 (house style, item 3).
 
 ## Plan for a skill
 
@@ -144,7 +152,7 @@ transpose and derivative, undefined symbols, mixed `X'` and `X^{\mathrm{T}}`.
 
 Built 2026-10-28: macro preambles for the house style and the ML profile, from one `macros.json`, as a Quarto
 extension (`filters: [notation]`, `notation-profile: ml`), `jrnotation.sty` (`[ml]` option) and Obsidian Extended
-MathJax preambles. The indicator has no macro yet because it is undecided. Still to build: the notation table and
+MathJax preambles. `\ind` was added the same day. Still to build: the notation table and
 the checker.
 
 The skill lives in `math-notation-plugin` in `~/jrnold-plugin-marketplace` (branch `math-notation-plugin`). Its
