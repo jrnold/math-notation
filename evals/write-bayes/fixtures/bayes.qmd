@@ -1,0 +1,13 @@
+---
+title: "Updating a belief"
+format: html
+---
+
+Bayes' rule says how to update a belief after seeing data:
+
+$$
+p(\theta \mid y) = \frac{p(y \mid \theta)\, p(\theta)}{p(y)}
+$$
+
+We start from a prior, weigh it by how well each value of the parameter predicts the data, and
+rescale so the result is a probability distribution.

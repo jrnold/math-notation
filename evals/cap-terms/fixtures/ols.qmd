@@ -1,0 +1,12 @@
+---
+title: "Least squares"
+format: html
+---
+
+The least squares estimator is
+
+$$
+\hat\beta = (X^\top X)^{-1} X^\top y
+$$
+
+It finds the coefficients that make the fitted values as close as possible to the outcomes.

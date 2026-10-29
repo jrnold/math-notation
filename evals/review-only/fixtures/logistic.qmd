@@ -1,0 +1,26 @@
+---
+title: "Logistic regression"
+format: html
+filters: [colorterms]
+colorterms:
+  pred: { color: blue, label: "predicted probability" }
+  sig: { color: "#FFD700", label: "sigmoid" }
+  w: { color: vermilion, label: "weights" }
+  x: { color: green, label: "inputs" }
+  b: { color: purple, label: "bias" }
+  loss: { color: blue, label: "loss" }
+---
+
+The model predicts a probability:
+
+$$
+\term{pred}{\hat y} = \term{sig}{\sigma}(\term{w}{w}^\top \term{x}{x} + \term{b}{b})
+$$
+
+We fit it by minimizing the cross-entropy:
+
+$$
+\term{loss}{L} = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \log \hat y_i + (1 - y_i) \log (1 - \hat y_i) \right]
+$$
+
+The model is fit by making the [loss]{term=loss} small.

@@ -71,6 +71,20 @@ uv run pytest -q
 The filter tests need `pandoc`, the render test needs `quarto`, and the package tests need `pdflatex`; each is
 skipped if missing.
 
+## Evals
+
+`evals/` holds a `claude plugin eval` suite for the `color-equations` skill: writing (`write-bayes`), the
+four-term cap (`cap-terms`), reusing colors (`reuse-colors`), review without edits (`review-only`), the GitHub
+expand path (`github-expand`), and a plain LaTeX request that should not load the skill (`no-trigger`).
+
+```bash
+claude plugin eval . --scaffold --allow-tools Bash Write Edit --model claude-sonnet-5-5
+```
+
+`--scaffold` is required: each case's `scaffold.sh` copies its `fixtures/` into the run's workspace and warms
+uv's cache with `colorterms.py`'s dependencies, because the run's sandbox has no network. Add `--runs 1` for a
+quick pass, or `--ablation none` to skip the no-plugin baseline arm. Results go to `evals/results/` (ignored).
+
 ## Lint
 
 The repo follows Jeff's lint baseline (prek hooks: ruff, ty, deptry, StyLua, luacheck, panache,
