@@ -4,8 +4,7 @@ Jeff's math notation house style for statistics, ML and econometrics: the resear
 plugin with macro preambles for the house style and its ML profile, and color-coded equations (one equation, a few
 colored terms, and a sentence that names each term in the same color). The repo is its own plugin marketplace.
 
-Moved here 2026-10-28 from `jrnold/projects` (`math-notation/`) and `jrnold-plugin-marketplace`
-(`plugins/math-notation-plugin`); both histories are merged in.
+Moved here 2026-10-28 from two earlier private repos; both histories are merged in.
 
 ## Install
 
@@ -14,8 +13,7 @@ Moved here 2026-10-28 from `jrnold/projects` (`math-notation/`) and `jrnold-plug
 /plugin install math-notation-plugin@math-notation
 ```
 
-`jrnold-plugin-marketplace` also lists it, so `/plugin install math-notation-plugin@jrnold-plugin-marketplace` works
-too. For development, load it from a checkout: `claude --plugin-dir ~/code/math-notation`.
+For development, load it from a checkout: `claude --plugin-dir ~/code/math-notation`.
 
   | Component                                         | What it does                                                                                                                                                                                    |
   | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

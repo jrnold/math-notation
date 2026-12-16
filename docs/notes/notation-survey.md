@@ -42,7 +42,7 @@ ambiguous, so say "expectation" or "average"; do not mix `A = (a_1..a_n)` and `A
 
 ## 3. Existing skills and packages
 
-Searched `~/.claude/skills`, `~/.claude/plugins`, `~/jrnold-plugin-marketplace` and the web.
+Searched locally installed Claude Code skills and plugins, and the web.
 
 - **Local: nothing relevant.** The only math-adjacent hits are `obsidian-markdown` (syntax only) and
   `math-olympiad` in the official plugins (proof problems). `tech-writing-plugin` has prose rules but,
