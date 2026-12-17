@@ -69,13 +69,20 @@ CVD_MATRICES = {
 # ---------------------------------------------------------------- color math
 
 
+def normalize_hex(code: str) -> str:
+    """Return `#rrggbb` for a 3- or 6-digit hex code; LaTeX's HTML color model needs 6 digits."""
+    m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", code.strip())
+    if not m:
+        raise ValueError(f"not a hex color: {code!r}")
+    digits = m.group(1)
+    if len(digits) == 3:
+        digits = "".join(c * 2 for c in digits)
+    return "#" + digits.upper()
+
+
 def hex_to_rgb(code: str) -> tuple[float, float, float]:
-    code = code.lstrip("#")
-    if len(code) == 3:
-        code = "".join(c * 2 for c in code)
-    if not re.fullmatch(r"[0-9a-fA-F]{6}", code):
-        raise ValueError(f"not a hex color: #{code}")
-    r, g, b = (int(code[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    digits = normalize_hex(code)[1:]
+    r, g, b = (int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4))
     return (r, g, b)
 
 
@@ -131,16 +138,32 @@ def load_palette() -> dict[str, dict]:
     return json.loads(PALETTE_FILE.read_text())["colors"]
 
 
+FRONT_MATTER_RE = re.compile(r"^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.DOTALL)
+MARKDOWN_SUFFIXES = {".md", ".qmd", ".markdown", ".Rmd"}
+
+
 def read_spec(path: Path) -> dict:
-    """Return the `colorterms` mapping from a YAML file or a Markdown/Quarto file's front matter."""
+    """Return the `colorterms` mapping from a YAML file or a Markdown/Quarto file's front matter.
+
+    A Markdown file needs a `colorterms:` key in its front matter; a YAML file may hold the
+    mapping under `colorterms:` or at the top level.
+    """
     text = path.read_text()
-    if path.suffix in {".md", ".qmd", ".markdown", ".Rmd"}:
-        m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)
-        data = yaml.safe_load(m.group(1)) if m else {}
+    if path.suffix in MARKDOWN_SUFFIXES:
+        m = FRONT_MATTER_RE.match(text)
+        data = (yaml.safe_load(m.group(1)) if m else None) or {}
+        if not isinstance(data, dict) or "colorterms" not in data:
+            raise ValueError(f"{path}: no colorterms: block in the front matter")
+        spec = data["colorterms"]
     else:
-        data = yaml.safe_load(text)
-    data = data or {}
-    return data.get("colorterms", data)
+        data = yaml.safe_load(text) or {}
+        spec = data.get("colorterms", data) if isinstance(data, dict) else data
+    if not isinstance(spec, dict):
+        # a bad spec is a user error: ValueError, which main() reports
+        raise ValueError(  # noqa: TRY004
+            f"{path}: the colorterms spec must map term keys to {{color, label}} entries"
+        )
+    return spec
 
 
 def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
@@ -148,19 +171,25 @@ def resolve(spec: dict, palette: dict | None = None) -> dict[str, dict]:
     palette = palette if palette is not None else load_palette()
     terms = {}
     for key, raw in spec.items():
-        if not re.fullmatch(r"[A-Za-z][\w-]*", str(key)):
+        # ASCII only, to match the Lua filter's %w
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", str(key)):
             raise ValueError(
-                f"term key {key!r}: use letters, digits, '-' or '_', starting with a letter"
+                f"term key {key!r}: use ASCII letters, digits, '-' or '_', starting with a letter"
             )
         entry = raw or {}
+        if not isinstance(entry, dict):
+            # a bad spec is a user error: ValueError, which main() reports
+            raise ValueError(  # noqa: TRY004
+                f"term {key!r}: expected {{color: ..., label: ...}}, got {entry!r}"
+            )
         color = str(entry.get("color", "")).strip()
         if not color:
             raise ValueError(f"term {key!r} has no color")
         if color in palette:
             light, dark = palette[color]["light"], palette[color]["dark"]
         elif color.startswith("#"):
-            hex_to_rgb(color)
-            light, dark = color, str(entry.get("dark", color))
+            light = normalize_hex(color)
+            dark = normalize_hex(str(entry.get("dark", color)))
         else:
             raise ValueError(
                 f"term {key!r}: unknown color {color!r}; "
@@ -211,7 +240,17 @@ def check(terms: dict[str, dict]) -> tuple[list[str], list[str]]:
 # ---------------------------------------------------------------- expand
 
 TERM_RE = re.compile(r"\\term\s*\{([^{}]*)\}\s*\{")
-SPAN_RE = re.compile(r"\[([^\[\]]+)\]\{\s*term\s*=\s*\"?([\w-]+)\"?\s*\}")
+SPAN_RE = re.compile(r"\[([^\[\]]+)\]\{\s*term\s*=\s*\"?([A-Za-z0-9_-]+)\"?\s*\}")
+# Markdown regions, matched left to right so whichever starts first wins, as in Pandoc:
+# fenced code (to its closing fence, or the end of the file, as CommonMark says), math, and
+# inline code (never across a blank line). expand rewrites math and text, never code.
+MARKDOWN_RE = re.compile(
+    r"(?P<fenced>^(?P<fence>[ ]{0,3}(?:`{3,}|~{3,}))[^\n]*\n.*?"
+    r"(?:^[ ]{0,3}(?P=fence)[`~]*[ \t]*$|\Z))"
+    r"|(?P<math>(?<!\\)\$\$.+?\$\$|(?<!\\)\$(?![\s$])(?:[^$\\\n]|\\.|\n(?![ \t]*\n))+?(?<!\s)\$)"
+    r"|(?P<code>(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)(?P=ticks)(?!`))",
+    re.DOTALL | re.MULTILINE,
+)
 
 
 def match_brace(text: str, start: int) -> int:
@@ -265,17 +304,66 @@ def expand_prose(text: str, terms: dict[str, dict], mode: str) -> str:
     return SPAN_RE.sub(repl, text)
 
 
+def outside_code(text: str, fn) -> str:
+    """Apply fn to the parts of a Markdown text that are not code spans or fenced code."""
+    out, pos = [], 0
+    for m in MARKDOWN_RE.finditer(text):
+        if m.group("math") is not None:
+            continue  # math is rewritten with the text around it
+        out.append(fn(text[pos : m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(fn(text[pos:]))
+    return "".join(out)
+
+
+def code_free(text: str) -> str:
+    """The text with code spans and fenced code removed."""
+    parts: list[str] = []
+
+    def keep(t: str) -> str:
+        parts.append(t)
+        return t
+
+    outside_code(text, keep)
+    return "".join(parts)
+
+
 def strip_spec(text: str) -> str:
-    """Drop the colorterms block from front matter, and the front matter if nothing else is left."""
-    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)
+    """Drop the colorterms block from front matter, and the front matter if nothing else is left.
+
+    Cuts the block's lines, located by the YAML parser, so the rest of the front matter
+    (comments, quoting, key order) is kept as written. Falls back to a YAML round trip, which
+    loses comments, when the cut would leave invalid YAML (an alias to an anchor in the block).
+    """
+    m = FRONT_MATTER_RE.match(text)
     if not m:
         return text
-    data = yaml.safe_load(m.group(1)) or {}
-    data.pop("colorterms", None)
-    rest = text[m.end() :]
+    front, rest = m.group(1), text[m.end() :]
+    root = yaml.compose(front)
+    if not isinstance(root, yaml.MappingNode):
+        return text
+    span = next(
+        (
+            (k.start_mark.line, v.end_mark.line + (1 if v.end_mark.column > 0 else 0))
+            for k, v in root.value
+            if k.value == "colorterms"
+        ),
+        None,
+    )
+    if span is None:
+        return text
+    lines = front.split("\n")
+    kept = "\n".join(lines[: span[0]] + lines[span[1] :]).strip("\n")
+    try:
+        data = yaml.safe_load(kept)
+    except yaml.YAMLError:
+        data = yaml.safe_load(front)
+        data.pop("colorterms", None)
+        kept = yaml.safe_dump(data, sort_keys=False, allow_unicode=True).strip("\n")
     if not data:
         return rest
-    return "---\n" + yaml.safe_dump(data, sort_keys=False, allow_unicode=True) + "---\n" + rest
+    return "---\n" + kept + "\n---\n" + rest
 
 
 # ---------------------------------------------------------------- latex
@@ -287,12 +375,11 @@ def latex_preamble(spec: dict, palette: dict | None = None) -> str:
     lines = ["\\usepackage{colorterms}"]
     for key, t in terms.items():
         name = str(spec[key]["color"]).strip()
+        label = t["label"].replace("\n", " ")
         if name in palette:
-            lines.append(f"\\defterm{{{key}}}{{ct-{name}}}  % {t['label']}")
+            lines.append(f"\\defterm{{{key}}}{{ct-{name}}}  % {label}")
         else:
-            lines.append(
-                f"\\defterm[HTML]{{{key}}}{{{t['light'].lstrip('#').upper()}}}  % {t['label']}"
-            )
+            lines.append(f"\\defterm[HTML]{{{key}}}{{{t['light'][1:]}}}  % {label}")
     return "\n".join(lines)
 
 
@@ -326,7 +413,13 @@ def cmd_expand(args) -> int:
     text = path.read_text()
     if not args.keep_spec:
         text = strip_spec(text)
-    text = expand_prose(expand_math(text, terms), terms, args.prose)
+    text = outside_code(text, lambda t: expand_prose(expand_math(t, terms), terms, args.prose))
+    if re.search(r"\\termtext\b", code_free(text)):
+        print(
+            "warning: \\termtext is the LaTeX macro and is left as is; "
+            "in Markdown, write colored prose as [words]{term=key}",
+            file=sys.stderr,
+        )
     if args.output:
         Path(args.output).write_text(text)
     else:
@@ -370,7 +463,9 @@ def main(argv: list[str] | None = None) -> int:
     c.set_defaults(func=cmd_check)
 
     e = sub.add_parser(
-        "expand", help="rewrite \\term macros for KaTeX/MathJax-only targets (Obsidian, GitHub)"
+        "expand",
+        help="rewrite \\term macros for KaTeX/MathJax-only targets (Obsidian, GitHub); "
+        "uses the light colors only",
     )
     e.add_argument("file")
     e.add_argument("--spec", help="spec file (default: the input's front matter)")
@@ -400,7 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     try:
         return args.func(args)
-    except (KeyError, ValueError) as err:
+    except (KeyError, ValueError, yaml.YAMLError) as err:
         print(f"error: {err.args[0] if err.args else err}", file=sys.stderr)
         return 2
 

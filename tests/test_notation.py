@@ -188,3 +188,31 @@ def test_quarto_renders_examples(tmp_path):
         )
         assert r.returncode == 0, r.stderr
         assert "notation-macros" in (tmp_path / f"{name}.html").read_text()
+
+
+@needs_pandoc
+@pytest.mark.parametrize("method", ["mathml", "webtex"])
+def test_filter_expands_for_html_without_mathjax_or_katex(method):
+    r = pandoc("html", f"--math-method={method}", meta="notation-profile: ml")
+    assert "Could not convert TeX math" not in r.stderr
+    assert "notation-macros" not in r.stdout
+    assert "\\def" not in r.stdout
+
+
+def expand_gfm(math):
+    r = subprocess.run(
+        ["pandoc", "-f", "markdown", "-t", "gfm", "--lua-filter", str(FILTER)],
+        input=f"${math}$\n",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout.strip()
+
+
+@needs_pandoc
+def test_filter_expansion_reads_whole_control_words():
+    # \\ is a row break, so the letters after it are not a macro; \\\E is a row break, then \E
+    assert expand_gfm(r"a \\e b") == r"$`a \\e b`$"
+    assert expand_gfm(r"a \\\E b") == r"$`a \\{\operatorname{E}} b`$"
+    assert expand_gfm(r"\Ex + \{\e\}") == r"$`\Ex + \{{{\mathrm{e}}}\}`$"

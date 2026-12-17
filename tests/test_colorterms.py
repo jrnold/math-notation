@@ -87,6 +87,11 @@ def test_resolve_palette_name_and_hex():
         ({"x": {}}, "no color"),
         ({"1x": {"color": "blue"}}, "term key"),
         ({"x": {"color": "#12345"}}, "not a hex color"),
+        ({"x": {"color": "#123456", "dark": "navy"}}, "not a hex color"),
+        ({"x": {"color": "#123456", "dark": "def"}}, "not a hex color"),  # the filter needs the #
+        ({"x": {"color": "##def"}}, "unknown color|not a hex color"),
+        ({"énergie": {"color": "blue"}}, "ASCII"),  # the Lua filter's %w is ASCII only
+        ({"x": "blue"}, "expected"),
     ],
 )
 def test_resolve_errors(spec, msg):
@@ -94,8 +99,43 @@ def test_resolve_errors(spec, msg):
         ct.resolve(spec)
 
 
+def test_resolve_expands_three_digit_hex():
+    assert ct.resolve({"x": {"color": "#abc"}})["x"]["light"] == "#AABBCC"
+    assert ct.resolve({"x": {"color": "#abc", "dark": "#def"}})["x"]["dark"] == "#DDEEFF"
+
+
 def test_read_spec_from_front_matter():
     assert set(ct.read_spec(EXAMPLES / "dft.md")) == {"energy", "spin", "signal", "average"}
+
+
+def test_read_spec_closing_fence_without_newline(tmp_path):
+    f = tmp_path / "n.md"
+    f.write_text("---\ncolorterms:\n  a: {color: blue}\n---")
+    assert ct.read_spec(f) == {"a": {"color": "blue"}}
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("n.md", "---\ntitle: Doc\n---\nhi\n"),  # no colorterms block
+        ("n.md", "no front matter\n"),
+        ("s.yml", "- a\n- b\n"),  # a list, not a mapping
+        ("s.yml", "colorterms: blue\n"),
+    ],
+)
+def test_read_spec_errors(tmp_path, name, text):
+    f = tmp_path / name
+    f.write_text(text)
+    with pytest.raises(ValueError, match="colorterms"):
+        ct.read_spec(f)
+
+
+def test_cli_reports_bad_spec_without_traceback(tmp_path, capsys):
+    f = tmp_path / "n.md"
+    f.write_text("---\ntitle: Doc\n---\nhi\n")
+    assert ct.main(["expand", str(f)]) == 2
+    assert ct.main(["check", str(f)]) == 2
+    assert "no colorterms: block" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------- expand
@@ -139,6 +179,77 @@ def test_strip_spec_keeps_other_front_matter():
     assert ct.strip_spec("---\ncolorterms: {}\n---\nbody\n") == "body\n"
 
 
+def test_strip_spec_keeps_comments_and_quoting():
+    text = (
+        "---\n# draft\ntitle: 'T'  # keep\ncolorterms:\n  # terms\n  a: {color: blue}\n\n"
+        "date: 2026-01-02\n---\nbody\n"
+    )
+    assert ct.strip_spec(text) == "---\n# draft\ntitle: 'T'  # keep\ndate: 2026-01-02\n---\nbody\n"
+
+
+@pytest.mark.parametrize(
+    ("front", "kept"),
+    [
+        # a column-0 comment inside the block, and a key after it
+        ("colorterms:\n  a:\n    color: red\n# note\n  b:\n    color: blue\ntitle: x", "title: x"),
+        # a flow mapping across lines, closed at column 0
+        ("title: x\ncolorterms: {\n  a: {color: blue}\n}\ndate: d", "title: x\ndate: d"),
+        # a key that only starts with colorterms is not the block
+        ("colorterms-mode: color\ncolorterms:\n  a: {color: blue}", "colorterms-mode: color"),
+    ],
+)
+def test_strip_spec_cuts_the_block_found_by_yaml(front, kept):
+    assert ct.strip_spec(f"---\n{front}\n---\nbody\n") == f"---\n{kept}\n---\nbody\n"
+
+
+def test_strip_spec_falls_back_when_an_alias_points_into_the_block():
+    text = "---\ncolorterms: &c\n  a: {color: blue}\nother: *c\n---\nbody\n"
+    assert ct.strip_spec(text) == "---\nother:\n  a:\n    color: blue\n---\nbody\n"
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        # an unclosed fence runs to the end of the file
+        ("```\n$\\term{a}{x}$\n", "```\n$\\term{a}{x}$\n"),
+        # a backtick inside math does not start a code span
+        (
+            "$a`b \\term{a}{X}$ and `c \\term{a}{X}`",
+            "$a`b {\\color{#0072B2}X}$ and `c \\term{a}{X}`",
+        ),
+        # a code span never crosses a blank line
+        (
+            "`open \\term{a}{X}\n\n$\\term{a}{Y}$",
+            "`open {\\color{#0072B2}X}\n\n${\\color{#0072B2}Y}$",
+        ),
+    ],
+)
+def test_outside_code_edge_cases(src, expected):
+    terms = ct.resolve({"a": {"color": "blue"}})
+    assert ct.outside_code(src, lambda t: ct.expand_math(t, terms)) == expected
+
+
+def test_cli_expand_leaves_code_alone(tmp_path, capsys):
+    f = tmp_path / "n.md"
+    f.write_text(
+        "---\ncolorterms:\n  a: {color: blue}\n---\n"
+        "$\\term{a}{x}$ and `$\\term{a}{x}$` and ``[w]{term=a}``\n\n"
+        "```markdown\n[w]{term=a} $\\term{a}{y}$\n```\n\n[w]{term=a}\n"
+    )
+    assert ct.main(["expand", str(f)]) == 0
+    out = capsys.readouterr().out
+    assert r"${\color{#0072B2}x}$ and `$\term{a}{x}$` and ``[w]{term=a}``" in out
+    assert "```markdown\n[w]{term=a} $\\term{a}{y}$\n```" in out
+    assert out.endswith('<span style="color:#0072B2">w</span>\n')
+
+
+def test_cli_expand_warns_on_termtext(tmp_path, capsys):
+    f = tmp_path / "n.md"
+    f.write_text("---\ncolorterms:\n  a: {color: blue}\n---\n\\termtext{a}{w}\n")
+    assert ct.main(["expand", str(f)]) == 0
+    assert "[words]{term=key}" in capsys.readouterr().err
+
+
 def test_cli_expand_example(capsys):
     assert ct.main(["expand", str(EXAMPLES / "dft.md")]) == 0
     out = capsys.readouterr().out
@@ -151,6 +262,7 @@ def test_latex_preamble():
     out = ct.latex_preamble(SPEC)
     assert r"\defterm{energy}{ct-blue}" in out
     assert r"\defterm[HTML]{signal}{C24E00}" in out
+    assert r"\defterm[HTML]{b}{AABBCC}" in ct.latex_preamble({"b": {"color": "#abc"}})
 
 
 def test_install(tmp_path):
@@ -234,6 +346,79 @@ def test_filter_monochrome():
     assert r"\class" not in out
     assert "#0072B2" not in out
     assert "{X_k}" in out
+
+
+@needs_pandoc
+@pytest.mark.parametrize("method", ["mathml", "webtex", "plain"])
+def test_filter_html_without_mathjax_or_katex(method):
+    r = pandoc("html", "-s", f"--math-method={method}")
+    assert r.returncode == 0
+    if method != "plain":  # plain math can't draw \\frac at all, filter or not
+        assert "Could not convert TeX math" not in r.stderr
+    assert r"\texttip" not in r.stdout
+    assert r"\class" not in r.stdout
+    assert ".term-energy { color: #0072B2;" in r.stdout  # prose is still colored by CSS
+    assert '<span class="term term-energy" title="energy at k">energy</span>' in r.stdout
+
+
+@needs_pandoc
+def test_filter_docx_keeps_equations(tmp_path):
+    r = pandoc("docx", "-o", str(tmp_path / "out.docx"))
+    assert r.returncode == 0
+    assert "Could not convert TeX math" not in r.stderr
+
+
+@needs_pandoc
+def test_filter_markdown_passes_color_through():
+    out = pandoc("gfm").stdout
+    assert r"{\color{#0072B2}X_k}" in out
+
+
+@needs_pandoc
+def test_filter_color_mode_uses_inline_colors_with_mathjax():
+    out = pandoc("html", "--math-method=mathjax", mode="color").stdout
+    assert r"{\color{#0072B2}X_k}" in out
+    assert r"\texttip" not in out
+
+
+def run_filter(to, doc, *args):
+    return subprocess.run(
+        ["pandoc", "-f", "markdown", "-t", to, "--lua-filter", str(FILTER), *args],
+        input=doc,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@needs_pandoc
+def test_filter_three_digit_hex_for_latex():
+    r = run_filter("latex", "---\ncolorterms:\n  b: {color: '#abc', dark: '#def'}\n---\nx\n", "-s")
+    assert r"\definecolor{term-b}{HTML}{AABBCC}" in r.stdout
+
+
+@needs_pandoc
+def test_filter_three_digit_dark_hex_for_html():
+    doc = "---\ncolorterms:\n  b: {color: '#abc', dark: '#def'}\n---\n[w]{term=b}\n"
+    r = run_filter("html", doc, "-s", "--math-method=mathjax")
+    assert "light-dark(#AABBCC, #DDEEFF)" in r.stdout
+
+
+@needs_pandoc
+def test_filter_markdown_strict_gets_no_tex_color():
+    r = run_filter("markdown_strict", "---\ncolorterms:\n  a: {color: blue}\n---\n$\\term{a}{x}$\n")
+    assert r"\color" not in r.stdout
+    assert "Could not convert TeX math" not in r.stderr
+
+
+@needs_pandoc
+def test_filter_bad_mode_or_dark_fails():
+    r = run_filter("html", "---\ncolorterms-mode: colour\n---\nx\n")
+    assert r.returncode != 0
+    assert "use auto, color or monochrome" in r.stderr
+    r = run_filter("html", "---\ncolorterms:\n  b: {color: '#abcdef', dark: navy}\n---\nx\n")
+    assert r.returncode != 0
+    assert "not a hex code" in r.stderr
 
 
 @needs_pandoc
