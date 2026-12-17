@@ -84,6 +84,9 @@ Chosen for work that mixes potential outcomes, estimation theory and ML models.
 - Hat = estimator or estimate, tilde = second estimator or a draw; population quantity is unmarked.
 - `n` units, `p` covariates (decided 2026-10-28); `i` indexes units, `t` time, `j` covariates. `k` stays free for
   indices and cluster counts. The ML profile uses Murphy's `N` examples and `D` features instead.
+- Conditioning bar is `\mid`, never `|`: $p(y \mid \theta)$, $\E[Y_i \mid \mathbf{X}_i]$, $Y_i(w) \indep W_i \mid \mathbf{X}_i$.
+  `\mid` is a relation with space on both sides; `|` has none and is kept for absolute values and norms
+  (decided 2026-12-17). Plain-text shorthand such as `p(y | θ)` in these notes is fine; TeX source uses `\mid`.
 
 1. $\hat{\boldsymbol\beta} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{Y}$
 2. $\ell(\boldsymbol\beta) = \sum_{i=1}^{n}\big[Y_i\log\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta) + (1-Y_i)\log(1-\sigma(\mathbf{X}_i^{\mathrm{T}}\boldsymbol\beta))\big]$
@@ -169,8 +172,9 @@ a stopping time.
 **Decided 2026-10-28 (Jeff): indicator.** Blackboard 1 via the macro `\ind`, written `\ind\{W_i = 1\}`. Rejected:
 `\mathbf{1}` (clashes with the vector of ones), `I(·)` (Fisher information, identity), the Iverson bracket `[A]`
 (clashes with the square brackets of `\E[·]` and `\Pr[·]`), `\chi_A` (chi-square). The glyph differs by renderer
-and the macro hides that: `\mathbb{1}` in MathJax, the character `𝟙` in KaTeX, `\symbb{1}` under unicode-math,
-dsfont's `\mathds{1}` under pdfLaTeX. The potential-outcome notation was decided 2026-10-27 (house style, item 3).
+and the macro hides that: the character `𝟙` in MathJax and KaTeX, `\symbb{1}` under unicode-math,
+dsfont's `\mathds{1}` under pdfLaTeX. (2026-12-17: MathJax moved from `\mathbb{1}` to `𝟙`, since MathJax 2 drew
+`\mathbb{1}` as a plain 1.) The potential-outcome notation was decided 2026-10-27 (house style, item 3).
 
 ## Plan for a skill
 

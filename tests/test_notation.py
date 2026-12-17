@@ -161,7 +161,7 @@ def test_filter_expands_for_other_formats():
 @needs_pandoc
 def test_indicator_body_per_target():
     assert "\\gdef\\ind{𝟙}" in pandoc("html", "--math-method=katex").stdout
-    assert "\\def\\ind{\\mathbb{1}}" in pandoc("html", "--math-method=mathjax").stdout
+    assert "\\def\\ind{𝟙}" in pandoc("html", "--math-method=mathjax").stdout
     latex = pandoc("latex", "-s").stdout
     assert "\\newcommand{\\ind}{\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi}" in latex
     assert "\\IfPackageLoadedTF{unicode-math}{}{\\RequirePackage{dsfont}}" in latex
