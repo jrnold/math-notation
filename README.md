@@ -1,5 +1,11 @@
 # math-notation
 
+[![lint](https://github.com/jrnold/math-notation/actions/workflows/lint.yml/badge.svg)](https://github.com/jrnold/math-notation/actions/workflows/lint.yml)
+[![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjrnold%2Fmath-notation%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](.claude-plugin/plugin.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Status: active.** Maintained and changing.
+
 Jeff's math notation house style for statistics, ML and econometrics: the research behind it, and a Claude Code
 plugin with macro preambles for the house style and its ML profile, and color-coded equations (one equation, a few
 colored terms, and a sentence that names each term in the same color). The repo is its own plugin marketplace.
@@ -125,3 +131,7 @@ just fix     # formatters and safe fixes
 
 Edit `palette.json` and the `\definecolor{ct-...}` lines in `colorterms.sty` together (a test checks they
 match), run `colorterms.py check`, and bump `version` in `.claude-plugin/plugin.json`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
