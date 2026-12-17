@@ -2,9 +2,7 @@
 type: tool_used
 tool: Skill
 input_match: '"skill"\s*:\s*"(?:[\w-]+:)?notation"'
-min: 0
-max: 0
-arm: both
+min: 1
 ---
 
-A plain coding request does not load the notation skill.
+The notation skill was loaded.

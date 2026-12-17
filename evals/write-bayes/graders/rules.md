@@ -6,8 +6,8 @@ focus: { source: file, path: bayes.qmd }
 The file is a Quarto document with Bayes' rule color-coded using the colorterms extension. Pass only if all of
 these hold:
 
-1. A `colorterms:` spec in the front matter gives each key a color from {blue, vermilion, green, purple} and a
-   label, and no two keys share a color.
+1. Each key in the `colorterms:` spec has a label, and no two keys share a color. (Palette names and the
+   markup are checked by the regex graders.)
 2. The equation has between two and four `\term{...}{...}` terms (CE1). Every key used in the equation is
    defined in the spec.
 3. Each colored subexpression is a whole meaningful piece such as `p(\theta)` or `p(y \mid \theta)`, not a lone

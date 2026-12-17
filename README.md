@@ -80,11 +80,13 @@ and pdflatex tests run only locally. A pre-commit hook runs `build.py --check` w
 
 ## Evals
 
-`evals/` holds a `claude plugin eval` suite. For the `color-equations` skill: writing (`write-bayes`), the
-four-term cap (`cap-terms`), reusing colors (`reuse-colors`), review without edits (`review-only`), the GitHub
-expand path (`github-expand`), and a plain LaTeX request that should not load the skill (`no-trigger`). For the
-`notation` skill: writing a note in the house style (`notation-write`), reviewing a chapter with planted
-mistakes (`notation-review`), and a coding request that should not load it (`notation-no-trigger`).
+`evals/` holds a `claude plugin eval` suite.
+
+  | Skill           | Cases                                                                                                                                                                                                                                                                                                                                                                                                             |
+  | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | color-equations | writing (`write-bayes`), the four-term cap (`cap-terms`), reusing colors (`reuse-colors`), review without edits (`review-only`), the GitHub and Obsidian expand paths (`github-expand`, `obsidian-expand`), LaTeX (`latex-color`), and a plain LaTeX request that should not load the skill (`no-trigger`)                                                                                                        |
+  | notation        | writing (`notation-write`), converting Imbens–Rubin and BDA notation (`notation-convert`), the ML profile and a causal note that stays in the house style (`notation-ml-profile`, `notation-mixed-stays-house`), review without edits (`notation-review`), LaTeX setup (`latex-notation-setup`), a clashing `\E` (`notation-macro-clash`), and a plot label that should not load the skill (`notation-near-miss`) |
+  | both            | a colored equation in a house-notation document (`both-skills`)                                                                                                                                                                                                                                                                                                                                                   |
 
 ```bash
 claude plugin eval . --scaffold --allow-tools Bash Write Edit --model claude-sonnet-5-5
