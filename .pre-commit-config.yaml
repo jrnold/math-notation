@@ -130,6 +130,23 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 
+  # Project checks: generated preambles match macros.json, and the test suite passes.
+  - repo: local
+    hooks:
+      - id: notation-build-check
+        name: notation preambles up to date (build.py --check)
+        entry: uv run --frozen python tools/notation/build.py --check
+        language: system
+        files: ^tools/notation/
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        entry: uv run --frozen pytest -q
+        language: system
+        always_run: true
+        pass_filenames: false
+        stages: [pre-push]
+
   - repo: local
     hooks:
       - id: panache-format
