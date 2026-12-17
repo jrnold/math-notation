@@ -169,6 +169,10 @@ Refinement: `N` may mean a finite population size or a random sample size, never
 document needs both, the population keeps `N` and the random sample size gets another symbol, for example `T` for
 a stopping time.
 
+**Decided 2026-12-17 (Jeff): Normal parameterization.** No house default. A document that uses `\Normal`
+states once whether its second argument is the standard deviation, `\Normal(\mu, \sigma)` as in Stan, or the
+variance, `\Normal(\mu, \sigma^2)`. Conversions keep the source's meaning.
+
 **Decided 2026-10-28 (Jeff): indicator.** Blackboard 1 via the macro `\ind`, written `\ind\{W_i = 1\}`. Rejected:
 `\mathbf{1}` (clashes with the vector of ones), `I(·)` (Fisher information, identity), the Iverson bracket `[A]`
 (clashes with the square brackets of `\E[·]` and `\Pr[·]`), `\chi_A` (chi-square). The glyph differs by renderer

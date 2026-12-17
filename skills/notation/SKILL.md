@@ -35,6 +35,8 @@ replacing them.
 ## 3. Write
 
 - State the conventions once, near the top: "Capitals are random variables; `n` is the number of units." (N13)
+  If the document uses `\Normal`, the statement says whether its second argument is the standard deviation or
+  the variance (N10).
 - Use the symbol table in the reference. Check each new symbol against N13: is it already taken in this document?
 - For potential outcomes, densities and Bayesian models, follow N8 to N10 exactly; these are the rules most often
   gotten wrong from memory.
