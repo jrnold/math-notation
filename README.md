@@ -73,7 +73,8 @@ uv run pytest -q
 ```
 
 The filter tests need `pandoc`, the render test needs `quarto`, and the package tests need `pdflatex`; each is
-skipped if missing.
+skipped if missing. The pre-push hooks run the suite, and CI installs pandoc so the filter tests run there too; the quarto
+and pdflatex tests run only locally. A pre-commit hook runs `build.py --check` when `tools/notation/` changes.
 
 ## Evals
 
@@ -111,7 +112,8 @@ just fix     # formatters and safe fixes
 
 - Notation: `\ind` (indicator, blackboard 1) has a different body per target: the character `𝟙` for MathJax,
   KaTeX and expansion (`\mathbb{1}` draws a plain 1 in KaTeX and MathJax 2, which have no blackboard digits),
-  `\symbb{1}` under unicode-math and dsfont's `\mathds{1}` otherwise. `macros.json` entries may carry `bodies: {latex, katex}` for cases like this.
+  `\symbb{1}` under unicode-math and dsfont's `\mathds{1}` otherwise. `macros.json` entries may carry
+  `bodies: {latex, katex}` for cases like this.
 
 - Notation: KaTeX needs `\gdef` to share macros across formulas; the filter picks `\def` or `\gdef` by math method.
 
