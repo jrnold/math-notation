@@ -9,7 +9,8 @@ Output by format:
   HTML (MathJax)  a hidden \def block at the top of the body; MathJax keeps definitions page-wide
   HTML (KaTeX)    the same with \gdef, which KaTeX needs to share macros across expressions
   LaTeX / PDF     \newcommand lines in the header (a clash with a package is an error, on purpose)
-  other           macros expanded in place in each formula (Typst, Word, GitHub Markdown)
+  other           macros expanded in place in each formula (Typst, Word, GitHub Markdown, and HTML
+                  with MathML, webtex or plain math)
 ]]
 
 local function macros_path()
@@ -88,7 +89,12 @@ local function Meta(meta)
     end
     return meta
   elseif is_format("html") or is_format("revealjs") then
-    target = html_math_method():match("katex") and "katex" or "mathjax"
+    local method = html_math_method()
+    if method:match("katex") then
+      target = "katex"
+    elseif method:match("mathjax") then
+      target = "mathjax"
+    end
   end
   return nil
 end
@@ -111,18 +117,49 @@ local function Pandoc(doc)
 end
 
 -- For formats without a TeX macro mechanism, expand each macro where it is used.
+-- A scanner reads whole control words, so \\ (a row break) before a letter is never a macro,
+-- and \exp is not \e followed by xp.
+local expansions = nil
+
+local function expansion_table()
+  if expansions == nil then
+    expansions = {}
+    for _, m in ipairs(macros) do
+      -- braces keep X^\T and similar single-token uses valid; operatorname* keeps its limits
+      local b = body_for(m)
+      expansions[m.name] = b:find("^\\operatorname%*") and b or ("{" .. b .. "}")
+    end
+  end
+  return expansions
+end
+
+local function expand(text)
+  local known = expansion_table()
+  local out, i, n = {}, 1, #text
+  while i <= n do
+    local s = text:find("\\", i, true)
+    if not s then
+      table.insert(out, text:sub(i))
+      break
+    end
+    table.insert(out, text:sub(i, s - 1))
+    local name = text:match("^%a+", s + 1)
+    if name then
+      table.insert(out, known[name] or ("\\" .. name))
+      i = s + 1 + #name
+    else
+      table.insert(out, text:sub(s, s + 1)) -- \\, \{, \, and other control symbols
+      i = s + 2
+    end
+  end
+  return table.concat(out)
+end
+
 local function Math(el)
   if target ~= "other" or not el.text:find("\\", 1, true) then
     return nil
   end
-  local text = el.text
-  for _, m in ipairs(macros) do
-    -- braces keep X^\T and similar single-token uses valid; operatorname* keeps its limits unbraced
-    local b = body_for(m)
-    local body = b:find("^\\operatorname%*") and b or ("{" .. b .. "}")
-    text = text:gsub("\\" .. m.name .. "%f[^%a]", (body:gsub("%%", "%%%%")))
-  end
-  el.text = text
+  el.text = expand(el.text)
   return el
 end
 

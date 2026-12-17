@@ -120,7 +120,22 @@ just fix     # formatters and safe fixes
 - KaTeX ignores `\class` unless `trust` is set, so KaTeX output uses `\color` with the light colors only: no
   dark-mode variant, no hover tip.
 
-- Typst math has no `\color`, so Typst output colors prose and the legend but leaves math black.
+- Typst math has no `\color`, so Typst output colors prose and the legend but leaves math black. The same
+  holds for HTML with MathML, webtex or plain math (prose is still colored by CSS), and for Word and other
+  formats whose equations Pandoc converts itself: it drops `\color`, so the filter leaves math uncolored
+  there rather than break the equation. Markdown output keeps `{\color{#hex}...}` for the renderer.
+
+- Hover tips are plain text: math in a label shows as its source text without the `$`.
+
+- `colorterms.py expand` uses the light colors only (one file can't follow the reader's theme). On a dark
+  background such as GitHub's dark mode they fall below 4.5:1 contrast, so expanded notes are for light
+  themes; the words naming each term (CE3) carry the meaning in dark mode.
+
+- `expand` leaves code spans and fenced code alone, and leaves `\termtext` (the LaTeX macro) as is with a
+  warning; in Markdown, colored prose is `[words]{term=key}`.
+
+- `colorterms-mode: color` forces inline `{\color{#hex}...}` on HTML even with MathJax: no CSS class, hover
+  tip or dark variant. Use it only where the page's stylesheet is dropped.
 
 - Pandoc's own HTML template follows the OS dark mode (`color-scheme: light dark`). The CSS uses
   `light-dark()` so term colors follow it; Quarto's dark theme is covered by `body.quarto-dark`.

@@ -14,12 +14,19 @@ Legend:  ::: colorterms-legend
 
 Output by format:
   HTML + MathJax  \class{term-key}{...} styled by CSS, with a dark-mode color under body.quarto-dark
-                  and the label as a hover tip; prose spans get class term-key and a title
+                  and the label as a hover tip (plain text: math in a label shows as its text);
+                  prose spans get class term-key and a title
   HTML + KaTeX    {\color{#hex}...} (KaTeX drops \class unless trusted); light color only
+  HTML, other     math uncolored (MathML, webtex, plain math: no \color); prose colored by CSS
   LaTeX / PDF     \definecolor{term-key} in the header; \term and \termtext macros
   Typst           colored prose; math left uncolored (Typst math has no \color)
-  other           {\color{#hex}...} in math, plain prose
-colorterms-mode: monochrome drops every color, for print or a grayscale check.
+  Markdown        {\color{#hex}...} in math for the renderer (MathJax, KaTeX); plain prose
+  other           math and prose uncolored (Word and the like: Pandoc drops \color from equations)
+colorterms-mode:
+  auto        the default: the best output for the format, as above
+  color       HTML only: inline {\color{#hex}...} even with MathJax (no CSS class, hover tip
+              or dark-mode variant), for pages that drop the stylesheet
+  monochrome  drops every color, for print or a grayscale check
 ]]
 
 local function script_dir()
@@ -65,7 +72,31 @@ local function html_math_method()
   return tostring(m or "mathjax"):lower()
 end
 
--- "mathjax", "katex", "latex", "typst", "monochrome" or "plain"
+-- Markdown-like outputs keep TeX math as written, for a MathJax or KaTeX renderer downstream
+local TEX_PASSTHROUGH = { "^gfm", "^commonmark", "^markdown", "^ipynb" }
+
+local function passes_tex_through()
+  for _, pattern in ipairs(TEX_PASSTHROUGH) do
+    if FORMAT:match(pattern) then
+      return true
+    end
+  end
+  return false
+end
+
+-- 6-digit #RRGGBB from a 3- or 6-digit hex code (LaTeX's HTML color model needs 6), or nil
+local function normalize_hex(code)
+  if code:match("^#%x%x%x%x%x%x$") then
+    return code:upper()
+  end
+  local r, g, b = code:match("^#(%x)(%x)(%x)$")
+  if r then
+    return ("#" .. r .. r .. g .. g .. b .. b):upper()
+  end
+  return nil
+end
+
+-- "mathjax", "katex", "html", "latex", "typst", "tex", "monochrome" or "plain"
 local function target()
   if mode == "monochrome" then
     return "monochrome"
@@ -77,10 +108,16 @@ local function target()
     return "typst"
   end
   if is_format("html") or is_format("revealjs") then
-    if mode == "color" or html_math_method():match("katex") then
+    local method = html_math_method()
+    if method:match("katex") or (mode == "color" and method:match("mathjax")) then
       return "katex"
+    elseif method:match("mathjax") then
+      return "mathjax"
     end
-    return "mathjax"
+    return "html"
+  end
+  if passes_tex_through() then
+    return "tex"
   end
   return "plain"
 end
@@ -99,7 +136,10 @@ end
 
 local function read_meta(meta)
   if meta["colorterms-mode"] then
-    mode = pandoc.utils.stringify(meta["colorterms-mode"])
+    mode = trim(pandoc.utils.stringify(meta["colorterms-mode"]))
+    if mode ~= "auto" and mode ~= "color" and mode ~= "monochrome" then
+      error("colorterms: colorterms-mode '" .. mode .. "': use auto, color or monochrome")
+    end
   end
   if not meta.colorterms then
     return nil
@@ -107,7 +147,7 @@ local function read_meta(meta)
   local palette = load_palette()
   local keys = {}
   for key, entry in pairs(meta.colorterms) do
-    if not key:match("^[%a][%w_-]*$") then
+    if not key:match("^%a[%w_-]*$") then
       error(
         "colorterms: term key '"
           .. key
@@ -118,9 +158,15 @@ local function read_meta(meta)
     local light, dark
     if palette[color] then
       light, dark = palette[color].light, palette[color].dark
-    elseif color:match("^#%x%x%x%x%x%x$") or color:match("^#%x%x%x$") then
-      light = color
-      dark = entry.dark and trim(pandoc.utils.stringify(entry.dark)) or color
+    elseif normalize_hex(color) then
+      light = normalize_hex(color)
+      local dark_code = entry.dark and trim(pandoc.utils.stringify(entry.dark)) or color
+      dark = normalize_hex(dark_code)
+      if not dark then
+        error(
+          "colorterms: term '" .. key .. "' has dark color '" .. dark_code .. "', not a hex code"
+        )
+      end
     else
       error("colorterms: term '" .. key .. "' has unknown color '" .. color .. "'")
     end
@@ -138,7 +184,7 @@ local function read_meta(meta)
 
   local t = target()
   local header
-  if t == "mathjax" or t == "katex" then
+  if t == "mathjax" or t == "katex" or t == "html" then
     local css = { "<style>", ".term { cursor: help; }" }
     for _, key in ipairs(keys) do
       -- light-dark() follows the page's color-scheme (Pandoc's template sets "light dark");
@@ -250,10 +296,11 @@ local function Math(el)
       -- \texttip shows the label on hover; escape braces the label might contain
       local tip = term.label:gsub("([{}])", "\\%1")
       return "\\texttip{\\class{term term-" .. key .. "}{" .. body .. "}}{" .. tip .. "}"
-    elseif t == "monochrome" or t == "typst" then
-      return "{" .. body .. "}"
-    else
+    elseif t == "katex" or t == "tex" then
       return "{\\color{" .. term.light .. "}" .. body .. "}"
+    else
+      -- monochrome, typst, html without MathJax/KaTeX, plain: no math color available
+      return "{" .. body .. "}"
     end
   end)
   return el
@@ -262,7 +309,7 @@ end
 local function colored(key, inlines)
   local term = lookup(key)
   local t = target()
-  if t == "mathjax" or t == "katex" then
+  if t == "mathjax" or t == "katex" or t == "html" then
     return pandoc.Span(inlines, { class = "term term-" .. key, title = term.label })
   elseif t == "latex" then
     local out = pandoc.Inlines({ pandoc.RawInline("latex", "\\textcolor{term-" .. key .. "}{") })

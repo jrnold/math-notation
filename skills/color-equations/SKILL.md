@@ -62,6 +62,11 @@ Then set up the target:
   | GitHub Markdown           | `colorterms.py expand doc.src.md --prose math -o doc.md`. GitHub strips `style` attributes, so prose colors become inline math.                                                                                                                                                                                                    |
 
 For Obsidian and GitHub, say which file is the source; edits to the expanded copy are lost on the next expand.
+The expanded copy uses the light colors only, which fall below 4.5:1 contrast on a dark theme; say so when
+the reader may use dark mode, and make sure the prose names each term (CE3).
+
+Word (docx) and other formats whose equations Pandoc converts itself drop math color; prose stays plain too.
+For a colored Word document, render to PDF or HTML instead.
 
 ## 4. Check
 

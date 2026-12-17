@@ -1,7 +1,7 @@
 {
   "name": "math-notation-plugin",
   "description": "Jeff's math notation house style tools: macro preambles for the house style and ML profile (Quarto, LaTeX, Obsidian), and color-coded equations (Riffle/BetterExplained style) with a contrast- and colorblind-checked palette, a Quarto/Pandoc extension, a LaTeX package, and a CLI for Obsidian and GitHub Markdown",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": {
     "name": "Jeff Arnold"
   },

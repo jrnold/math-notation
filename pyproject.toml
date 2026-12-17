@@ -1,6 +1,6 @@
 [project]
 name = "math-notation"
-version = "0.2.1"
+version = "0.2.2"
 description = "Math notation house style: macro preambles and color-coded equation tools"
 requires-python = ">=3.10"
 dependencies = ["pyyaml>=6"]
