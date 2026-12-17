@@ -109,9 +109,9 @@ just fix     # formatters and safe fixes
 
 - Notation: symbol macros (`\R`, `\T`, `\e`, ...) have braced bodies so `\int_\R` and `X^\T` work.
 
-- Notation: `\ind` (indicator, blackboard 1) has a different body per target: `\mathbb{1}` for MathJax,
-  the character `𝟙` for KaTeX (its `\mathbb{1}` draws a plain 1), `\symbb{1}` under unicode-math and dsfont's
-  `\mathds{1}` otherwise. `macros.json` entries may carry `bodies: {latex, katex}` for cases like this.
+- Notation: `\ind` (indicator, blackboard 1) has a different body per target: the character `𝟙` for MathJax,
+  KaTeX and expansion (`\mathbb{1}` draws a plain 1 in KaTeX and MathJax 2, which have no blackboard digits),
+  `\symbb{1}` under unicode-math and dsfont's `\mathds{1}` otherwise. `macros.json` entries may carry `bodies: {latex, katex}` for cases like this.
 
 - Notation: KaTeX needs `\gdef` to share macros across formulas; the filter picks `\def` or `\gdef` by math method.
 

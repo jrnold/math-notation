@@ -1,5 +1,5 @@
 {
-  "about": "House-style math macros. Source of truth for jrnotation.sty, the Obsidian preambles and the Quarto notation extension; regenerate with tools/notation/build.py. Bodies must work in LaTeX (amsmath, amssymb), MathJax 3 and KaTeX. A macro may add \"bodies\" with \"latex\" and \"katex\" overrides of \"body\" (MathJax, Obsidian and expansion use \"body\").",
+  "about": "House-style math macros. Source of truth for jrnotation.sty, the Obsidian preambles and the Quarto notation extension; regenerate with tools/notation/build.py. Bodies must work in LaTeX (amsmath, amssymb), MathJax 2 and 3, and KaTeX. A macro may add \"bodies\" with \"latex\" and \"katex\" overrides of \"body\" (MathJax, Obsidian and expansion use \"body\").",
   "latex_preamble": "% unicode-math (LuaLaTeX/XeLaTeX, Quarto's PDF default) ignores \\boldsymbol; map it to bold italic\n\\AtBeginDocument{\\ifdefined\\symbfit\\renewcommand{\\boldsymbol}[1]{\\symbfit{#1}}\\fi}\n% blackboard 1 for \\ind: unicode-math has \\symbb{1}; otherwise dsfont's \\mathds{1}\n\\IfPackageLoadedTF{unicode-math}{}{\\RequirePackage{dsfont}}",
   "profiles": {
     "house": {
@@ -85,13 +85,12 @@
         },
         {
           "name": "ind",
-          "body": "\\mathbb{1}",
+          "body": "𝟙",
           "bodies": {
-            "latex": "\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi",
-            "katex": "𝟙"
+            "latex": "\\ifdefined\\symbb\\symbb{1}\\else\\mathds{1}\\fi"
           },
           "use": "\\ind\\{W_i = 1\\}",
-          "doc": "indicator, blackboard 1 (decided 2026-10-28); KaTeX lacks the glyph, so it gets the Unicode character"
+          "doc": "indicator, blackboard 1 (decided 2026-10-28); the Unicode character, because \\mathbb{1} draws a plain 1 in KaTeX and MathJax 2"
         },
         {
           "name": "argmin",
