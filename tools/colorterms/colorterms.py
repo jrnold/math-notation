@@ -71,11 +71,12 @@ CVD_MATRICES = {
 
 def normalize_hex(code: str) -> str:
     """Return `#rrggbb` for a 3- or 6-digit hex code; LaTeX's HTML color model needs 6 digits."""
-    digits = code.strip().lstrip("#")
+    m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", code.strip())
+    if not m:
+        raise ValueError(f"not a hex color: {code!r}")
+    digits = m.group(1)
     if len(digits) == 3:
         digits = "".join(c * 2 for c in digits)
-    if not re.fullmatch(r"[0-9a-fA-F]{6}", digits):
-        raise ValueError(f"not a hex color: {code!r}")
     return "#" + digits.upper()
 
 
@@ -240,10 +241,14 @@ def check(terms: dict[str, dict]) -> tuple[list[str], list[str]]:
 
 TERM_RE = re.compile(r"\\term\s*\{([^{}]*)\}\s*\{")
 SPAN_RE = re.compile(r"\[([^\[\]]+)\]\{\s*term\s*=\s*\"?([A-Za-z0-9_-]+)\"?\s*\}")
-# fenced code blocks and inline code spans, which expand leaves untouched
-CODE_RE = re.compile(
-    r"^(?P<fence>[ ]{0,3}(?:`{3,}|~{3,})).*?^[ ]{0,3}(?P=fence)[`~]*[ \t]*$"
-    r"|(?P<ticks>`+)(?!`).+?(?<!`)(?P=ticks)(?!`)",
+# Markdown regions, matched left to right so whichever starts first wins, as in Pandoc:
+# fenced code (to its closing fence, or the end of the file, as CommonMark says), math, and
+# inline code (never across a blank line). expand rewrites math and text, never code.
+MARKDOWN_RE = re.compile(
+    r"(?P<fenced>^(?P<fence>[ ]{0,3}(?:`{3,}|~{3,}))[^\n]*\n.*?"
+    r"(?:^[ ]{0,3}(?P=fence)[`~]*[ \t]*$|\Z))"
+    r"|(?P<math>(?<!\\)\$\$.+?\$\$|(?<!\\)\$(?![\s$])(?:[^$\\\n]|\\.|\n(?![ \t]*\n))+?(?<!\s)\$)"
+    r"|(?P<code>(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)(?P=ticks)(?!`))",
     re.DOTALL | re.MULTILINE,
 )
 
@@ -302,7 +307,9 @@ def expand_prose(text: str, terms: dict[str, dict], mode: str) -> str:
 def outside_code(text: str, fn) -> str:
     """Apply fn to the parts of a Markdown text that are not code spans or fenced code."""
     out, pos = [], 0
-    for m in CODE_RE.finditer(text):
+    for m in MARKDOWN_RE.finditer(text):
+        if m.group("math") is not None:
+            continue  # math is rewritten with the text around it
         out.append(fn(text[pos : m.start()]))
         out.append(m.group(0))
         pos = m.end()
@@ -310,28 +317,53 @@ def outside_code(text: str, fn) -> str:
     return "".join(out)
 
 
+def code_free(text: str) -> str:
+    """The text with code spans and fenced code removed."""
+    parts: list[str] = []
+
+    def keep(t: str) -> str:
+        parts.append(t)
+        return t
+
+    outside_code(text, keep)
+    return "".join(parts)
+
+
 def strip_spec(text: str) -> str:
     """Drop the colorterms block from front matter, and the front matter if nothing else is left.
 
-    Works on the lines, not a YAML round trip, so the rest of the front matter (comments,
-    quoting, key order) is kept as written.
+    Cuts the block's lines, located by the YAML parser, so the rest of the front matter
+    (comments, quoting, key order) is kept as written. Falls back to a YAML round trip, which
+    loses comments, when the cut would leave invalid YAML (an alias to an anchor in the block).
     """
     m = FRONT_MATTER_RE.match(text)
     if not m:
         return text
-    kept, skipping = [], False
-    for line in m.group(1).split("\n"):
-        if re.match(r"colorterms\s*:", line):
-            skipping = True
-            continue
-        if skipping and (not line.strip() or line[0] in " \t"):
-            continue
-        skipping = False
-        kept.append(line)
-    rest = text[m.end() :]
-    if not yaml.safe_load("\n".join(kept)):
+    front, rest = m.group(1), text[m.end() :]
+    root = yaml.compose(front)
+    if not isinstance(root, yaml.MappingNode):
+        return text
+    span = next(
+        (
+            (k.start_mark.line, v.end_mark.line + (1 if v.end_mark.column > 0 else 0))
+            for k, v in root.value
+            if k.value == "colorterms"
+        ),
+        None,
+    )
+    if span is None:
+        return text
+    lines = front.split("\n")
+    kept = "\n".join(lines[: span[0]] + lines[span[1] :]).strip("\n")
+    try:
+        data = yaml.safe_load(kept)
+    except yaml.YAMLError:
+        data = yaml.safe_load(front)
+        data.pop("colorterms", None)
+        kept = yaml.safe_dump(data, sort_keys=False, allow_unicode=True).strip("\n")
+    if not data:
         return rest
-    return "---\n" + "\n".join(kept).rstrip("\n") + "\n---\n" + rest
+    return "---\n" + kept + "\n---\n" + rest
 
 
 # ---------------------------------------------------------------- latex
@@ -382,7 +414,7 @@ def cmd_expand(args) -> int:
     if not args.keep_spec:
         text = strip_spec(text)
     text = outside_code(text, lambda t: expand_prose(expand_math(t, terms), terms, args.prose))
-    if re.search(r"\\termtext\b", CODE_RE.sub("", text)):
+    if re.search(r"\\termtext\b", code_free(text)):
         print(
             "warning: \\termtext is the LaTeX macro and is left as is; "
             "in Markdown, write colored prose as [words]{term=key}",

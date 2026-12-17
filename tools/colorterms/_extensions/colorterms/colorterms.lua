@@ -76,6 +76,9 @@ end
 local TEX_PASSTHROUGH = { "^gfm", "^commonmark", "^markdown", "^ipynb" }
 
 local function passes_tex_through()
+  if FORMAT:match("^markdown_strict") then
+    return false -- no $ math in strict Markdown, so nothing would render the TeX
+  end
   for _, pattern in ipairs(TEX_PASSTHROUGH) do
     if FORMAT:match(pattern) then
       return true

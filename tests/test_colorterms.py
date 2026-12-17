@@ -88,6 +88,8 @@ def test_resolve_palette_name_and_hex():
         ({"1x": {"color": "blue"}}, "term key"),
         ({"x": {"color": "#12345"}}, "not a hex color"),
         ({"x": {"color": "#123456", "dark": "navy"}}, "not a hex color"),
+        ({"x": {"color": "#123456", "dark": "def"}}, "not a hex color"),  # the filter needs the #
+        ({"x": {"color": "##def"}}, "unknown color|not a hex color"),
         ({"énergie": {"color": "blue"}}, "ASCII"),  # the Lua filter's %w is ASCII only
         ({"x": "blue"}, "expected"),
     ],
@@ -183,6 +185,48 @@ def test_strip_spec_keeps_comments_and_quoting():
         "date: 2026-01-02\n---\nbody\n"
     )
     assert ct.strip_spec(text) == "---\n# draft\ntitle: 'T'  # keep\ndate: 2026-01-02\n---\nbody\n"
+
+
+@pytest.mark.parametrize(
+    ("front", "kept"),
+    [
+        # a column-0 comment inside the block, and a key after it
+        ("colorterms:\n  a:\n    color: red\n# note\n  b:\n    color: blue\ntitle: x", "title: x"),
+        # a flow mapping across lines, closed at column 0
+        ("title: x\ncolorterms: {\n  a: {color: blue}\n}\ndate: d", "title: x\ndate: d"),
+        # a key that only starts with colorterms is not the block
+        ("colorterms-mode: color\ncolorterms:\n  a: {color: blue}", "colorterms-mode: color"),
+    ],
+)
+def test_strip_spec_cuts_the_block_found_by_yaml(front, kept):
+    assert ct.strip_spec(f"---\n{front}\n---\nbody\n") == f"---\n{kept}\n---\nbody\n"
+
+
+def test_strip_spec_falls_back_when_an_alias_points_into_the_block():
+    text = "---\ncolorterms: &c\n  a: {color: blue}\nother: *c\n---\nbody\n"
+    assert ct.strip_spec(text) == "---\nother:\n  a:\n    color: blue\n---\nbody\n"
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        # an unclosed fence runs to the end of the file
+        ("```\n$\\term{a}{x}$\n", "```\n$\\term{a}{x}$\n"),
+        # a backtick inside math does not start a code span
+        (
+            "$a`b \\term{a}{X}$ and `c \\term{a}{X}`",
+            "$a`b {\\color{#0072B2}X}$ and `c \\term{a}{X}`",
+        ),
+        # a code span never crosses a blank line
+        (
+            "`open \\term{a}{X}\n\n$\\term{a}{Y}$",
+            "`open {\\color{#0072B2}X}\n\n${\\color{#0072B2}Y}$",
+        ),
+    ],
+)
+def test_outside_code_edge_cases(src, expected):
+    terms = ct.resolve({"a": {"color": "blue"}})
+    assert ct.outside_code(src, lambda t: ct.expand_math(t, terms)) == expected
 
 
 def test_cli_expand_leaves_code_alone(tmp_path, capsys):
@@ -351,6 +395,20 @@ def run_filter(to, doc, *args):
 def test_filter_three_digit_hex_for_latex():
     r = run_filter("latex", "---\ncolorterms:\n  b: {color: '#abc', dark: '#def'}\n---\nx\n", "-s")
     assert r"\definecolor{term-b}{HTML}{AABBCC}" in r.stdout
+
+
+@needs_pandoc
+def test_filter_three_digit_dark_hex_for_html():
+    doc = "---\ncolorterms:\n  b: {color: '#abc', dark: '#def'}\n---\n[w]{term=b}\n"
+    r = run_filter("html", doc, "-s", "--math-method=mathjax")
+    assert "light-dark(#AABBCC, #DDEEFF)" in r.stdout
+
+
+@needs_pandoc
+def test_filter_markdown_strict_gets_no_tex_color():
+    r = run_filter("markdown_strict", "---\ncolorterms:\n  a: {color: blue}\n---\n$\\term{a}{x}$\n")
+    assert r"\color" not in r.stdout
+    assert "Could not convert TeX math" not in r.stderr
 
 
 @needs_pandoc
