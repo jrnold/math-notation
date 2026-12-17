@@ -24,6 +24,8 @@ For development, load it from a checkout: `claude --plugin-dir ~/code/math-notat
   | Component                                         | What it does                                                                                                                                                                                    |
   | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `docs/notes/`                                     | Research and decisions: `notation-survey.md` (sources), `candidate-styles.md` (the styles and every decision), `color-equations.md` (color-coding research).                                    |
+  | `references/notation.md`                          | The notation rules (N1 to N14), a common-fixes table, and a review checklist.                                                                                                                   |
+  | `skills/notation`                                 | Writes, converts or reviews math in the house notation, and sets up the macros for Quarto, LaTeX or Obsidian.                                                                                   |
   | `references/color-equations.md`                   | The rules (CE1 to CE6), the palette, and a review checklist.                                                                                                                                    |
   | `skills/color-equations`                          | Plans, marks up, renders and checks colored equations; or reviews them.                                                                                                                         |
   | `tools/colorterms/_extensions/colorterms/`        | Quarto extension and Pandoc Lua filter: `\term{key}{...}` in math and `[text]{term=key}` in prose, for HTML (MathJax or KaTeX), PDF and Typst. `palette.json` is the palette's source of truth. |
@@ -78,9 +80,11 @@ and pdflatex tests run only locally. A pre-commit hook runs `build.py --check` w
 
 ## Evals
 
-`evals/` holds a `claude plugin eval` suite for the `color-equations` skill: writing (`write-bayes`), the
+`evals/` holds a `claude plugin eval` suite. For the `color-equations` skill: writing (`write-bayes`), the
 four-term cap (`cap-terms`), reusing colors (`reuse-colors`), review without edits (`review-only`), the GitHub
-expand path (`github-expand`), and a plain LaTeX request that should not load the skill (`no-trigger`).
+expand path (`github-expand`), and a plain LaTeX request that should not load the skill (`no-trigger`). For the
+`notation` skill: writing a note in the house style (`notation-write`), reviewing a chapter with planted
+mistakes (`notation-review`), and a coding request that should not load it (`notation-no-trigger`).
 
 ```bash
 claude plugin eval . --scaffold --allow-tools Bash Write Edit --model claude-sonnet-5-5

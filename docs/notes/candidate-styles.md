@@ -184,8 +184,10 @@ transpose and derivative, undefined symbols, mixed `X'` and `X^{\mathrm{T}}`.
 
 Built 2026-10-28: macro preambles for the house style and the ML profile, from one `macros.json`, as a Quarto
 extension (`filters: [notation]`, `notation-profile: ml`), `jrnotation.sty` (`[ml]` option) and Obsidian Extended
-MathJax preambles. `\ind` was added the same day. Still to build: the notation table and
-the checker.
+MathJax preambles. `\ind` was added the same day.
+
+Built 2026-12-17: the decided rules as `references/notation.md` (N1 to N14) and a `notation` skill that writes and
+reviews math against them. Still to build: the per-document notation table and an automatic checker.
 
 The skill lives in this repo's plugin (`skills/`, `tools/`). Its
 first part, color-coded equations, is built: see `color-equations.md`.

@@ -6,7 +6,7 @@
     {
       "name": "math-notation-plugin",
       "source": "./",
-      "description": "Math notation house style: macro preambles for the house style and ML profile (Quarto, LaTeX, Obsidian), and color-coded equations with a contrast- and colorblind-checked palette"
+      "description": "Math notation house style: a skill that writes and reviews math in the house style, macro preambles for it and ML profile (Quarto, LaTeX, Obsidian), and color-coded equations with a contrast- and colorblind-checked palette"
     }
   ]
 }
