@@ -1,7 +1,7 @@
 # Math notation house style: rules
 
 The decided rules only. Rationale, sources and the rejected styles are in `docs/notes/candidate-styles.md` and
-`docs/notes/notation-survey.md`. Source column: **W** taken from Wikipedia (MOS:MATH and "Notation in probability
+`docs/notes/notation-survey.md` in the jrnold/math-notation repository. Source column: **W** taken from Wikipedia (MOS:MATH and "Notation in probability
 and statistics"), the base the house style starts from; **J** Jeff's decision, dated in `candidate-styles.md`;
 **M** a convention of the macro set (`macros.json`, its `use` examples and notes), not a recorded decision.
 

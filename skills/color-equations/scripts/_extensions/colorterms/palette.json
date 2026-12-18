@@ -1,0 +1,9 @@
+{
+  "about": "Four term colors from Okabe-Ito hues. light: text on white, contrast >= 4.5:1. dark: text on #222222, contrast >= 4.5:1. Every pair is at least 0.06 apart in OKLab under normal vision and simulated protanopia, deuteranopia and tritanopia (Machado et al. 2009), and apart from black and near-white body text. Verify with: colorterms.py check",
+  "colors": {
+    "blue":       {"light": "#0072B2", "dark": "#56B4E9"},
+    "vermilion": {"light": "#C24E00", "dark": "#F28A4B"},
+    "green":      {"light": "#005C3A", "dark": "#7BE098"},
+    "purple":     {"light": "#A23F80", "dark": "#E08FC0"}
+  }
+}

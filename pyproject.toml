@@ -1,6 +1,6 @@
 [project]
 name = "math-notation"
-version = "0.3.0"
+version = "0.4.0"
 description = "Math notation house style: macro preambles and color-coded equation tools"
 requires-python = ">=3.10"
 dependencies = ["pyyaml>=6"]
@@ -45,8 +45,9 @@ docstring-code-format = true
 
 
 [tool.ty.src]
-# eval fixtures are inputs for the agent under test, not project code
-exclude = ["evals/*/fixtures"]
+# eval fixtures are inputs for the agent under test, not project code;
+# skills/*/scripts are copies of tools/ (tools/sync_skills.py), checked there
+exclude = ["evals/*/fixtures", "skills/*/scripts"]
 
 [tool.ty.environment]
 # tests import colorterms.py by adding its directory to sys.path
@@ -66,4 +67,4 @@ testpaths = ["tests"]
 
 
 [tool.deptry]
-extend_exclude = ["evals/.*/fixtures"]
+extend_exclude = ["evals/.*/fixtures", "skills/.*/scripts"]
