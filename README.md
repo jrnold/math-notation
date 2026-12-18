@@ -59,11 +59,13 @@ Styles have names, not letters: the **house style** is the default; the **ML pro
 needs no macros. The **ML textbook** and **econometrics textbook** styles were rejected candidates and have no
 preamble. Rationale: `docs/notes/candidate-styles.md`.
 
-  | Target   | Setup                                                                                                                                                     |
-  | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Quarto   | `cp -R tools/notation/_extensions/notation <project>/_extensions/`, then `filters: [notation]` and optionally `notation-profile: ml` in the front matter. |
-  | LaTeX    | Copy `jrnotation.sty` next to the document; `\usepackage{jrnotation}` or `\usepackage[ml]{jrnotation}`, after `unicode-math` if you use it.               |
-  | Obsidian | Install Extended MathJax and copy `obsidian/preamble.sty` (or `preamble-ml.sty`, renamed) to the vault root as `preamble.sty`.                            |
+`tools/notation/install.py` copies the files into a project (`--force` replaces an existing install):
+
+  | Target   | Setup                                                                                                                                                 |
+  | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Quarto   | `python3 tools/notation/install.py quarto <project>`, then `filters: [notation]` and optionally `notation-profile: ml` in the front matter.           |
+  | LaTeX    | `python3 tools/notation/install.py latex <dir>`, then `\usepackage{jrnotation}` or `\usepackage[ml]{jrnotation}`, after `unicode-math` if you use it. |
+  | Obsidian | Install Extended MathJax, then `python3 tools/notation/install.py obsidian <vault> [--ml]`, which writes `preamble.sty` at the vault root.            |
 
 To add or change a macro, edit `macros.json` (body must work in LaTeX, MathJax and KaTeX; add a `use` example),
 run `python3 tools/notation/build.py`, and run the tests.
@@ -85,16 +87,18 @@ and pdflatex tests run only locally. A pre-commit hook runs `build.py --check` w
   | Skill           | Cases                                                                                                                                                                                                                                                                                                                                                                                                             |
   | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | color-equations | writing (`write-bayes`), the four-term cap (`cap-terms`), reusing colors (`reuse-colors`), review without edits (`review-only`), the GitHub and Obsidian expand paths (`github-expand`, `obsidian-expand`), LaTeX (`latex-color`), and a plain LaTeX request that should not load the skill (`no-trigger`)                                                                                                        |
-  | notation        | writing (`notation-write`), converting Imbens–Rubin and BDA notation (`notation-convert`), the ML profile and a causal note that stays in the house style (`notation-ml-profile`, `notation-mixed-stays-house`), review without edits (`notation-review`), LaTeX setup (`latex-notation-setup`), a clashing `\E` (`notation-macro-clash`), and a plot label that should not load the skill (`notation-near-miss`) |
+  | notation        | writing (`notation-write`), converting Imbens–Rubin and BDA notation (`notation-convert`), the ML profile and a causal note that stays in the house style (`notation-ml-profile`, `notation-mixed-stays-house`), review without edits (`notation-review`), LaTeX setup (`latex-notation-setup`), a clashing `\T` (`notation-macro-clash`), and a plot label that should not load the skill (`notation-near-miss`) |
   | both            | a colored equation in a house-notation document (`both-skills`)                                                                                                                                                                                                                                                                                                                                                   |
 
 ```bash
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --model claude-sonnet-5-5
+claude plugin eval . --scaffold --keep-temp --allow-tools Bash Write Edit --model claude-sonnet-5-5
 ```
 
 `--scaffold` is required: each case's `scaffold.sh` copies its `fixtures/` into the run's workspace and warms
 uv's cache with `colorterms.py`'s dependencies, because the run's sandbox has no network. Add `--runs 1` for a
 quick pass, or `--ablation none` to skip the no-plugin baseline arm. Results go to `evals/results/` (ignored).
+`--keep-temp` keeps each run's workspace and `trace.jsonl` (under the system temp folder, read-only); without
+it the traces are deleted when the run ends, and a failing grader can't be traced back to what the agent did.
 
 ## Lint
 
