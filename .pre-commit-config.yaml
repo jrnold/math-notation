@@ -73,7 +73,7 @@ repos:
     hooks:
       - id: claude-plugin-validate
         name: claude plugin validate
-        entry: claude plugin validate .
+        entry: claude plugin validate --strict .
         language: system
         files: (^|/)(\.claude-plugin/[^/]+\.json|SKILL\.md|agents/[^/]+\.md|commands/[^/]+\.md)$
         pass_filenames: false

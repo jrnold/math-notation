@@ -1,0 +1,9 @@
+---
+title: "Room temperature and the heater"
+---
+
+$$\newcommand{\T}{\mathcal{T}}$$
+
+The room temperature $\T_i$ in hour $i$ is regressed on the heater settings $x_i$: $\T_i = x_i^{\top}\beta + \epsilon_i$,
+with $E(\epsilon_i) = 0$ and Var$(\epsilon_i) = \sigma^2$. The least-squares estimate is
+$\hat\beta = (X^{\top}X)^{-1}X^{\top}\T$, where $\T$ stacks the $\T_i$.

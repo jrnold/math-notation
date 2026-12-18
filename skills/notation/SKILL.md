@@ -20,14 +20,19 @@ keep it.
 ## 2. Set up the macros
 
 Write math with the macros, not their expansions: `\E[Y]`, not `\operatorname{E}[Y]` or `\mathbb{E}[Y]`. Then make
-sure the document can render them:
+sure the document can render them. Install the files with the plugin's script, which copies them into the
+project; don't copy or retype them by hand:
 
-  | Target   | Setup                                                                                                                                                                                                                                                   |
-  | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Quarto   | `cp -R ${CLAUDE_PLUGIN_ROOT}/tools/notation/_extensions/notation <project>/_extensions/`, then `filters: [notation]` (and `notation-profile: ml` if needed) in the front matter or `_quarto.yml`. Works for HTML (MathJax, KaTeX), PDF, Typst and Word. |
-  | LaTeX    | Copy `${CLAUDE_PLUGIN_ROOT}/tools/notation/latex/jrnotation.sty` next to the document; `\usepackage{jrnotation}` or `\usepackage[ml]{jrnotation}`, after `unicode-math` if the document loads it.                                                       |
-  | Obsidian | Copy `${CLAUDE_PLUGIN_ROOT}/tools/notation/obsidian/preamble.sty` (or `preamble-ml.sty`, renamed) to the vault root as `preamble.sty`; it needs the Extended MathJax plugin.                                                                            |
-  | Other    | Plain Markdown, a GitHub README, or a chat answer with no macro support: write the expansions from `macros.json` (`\operatorname{E}`, `{\mathrm{T}}`, `𝟙`), following the same rules.                                                                   |
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/tools/notation/install.py quarto|latex|obsidian <dir> [--ml] [--force]
+```
+
+  | Target   | Setup                                                                                                                                                                                            |
+  | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | Quarto   | `install.py quarto <project dir>`, then `filters: [notation]` (and `notation-profile: ml` if needed) in the front matter or `_quarto.yml`. Works for HTML (MathJax, KaTeX), PDF, Typst and Word. |
+  | LaTeX    | `install.py latex <dir of the .tex file>`, then `\usepackage{jrnotation}` or `\usepackage[ml]{jrnotation}`, after `unicode-math` if the document loads it.                                       |
+  | Obsidian | `install.py obsidian <vault root>` (add `--ml` for the ML profile) writes `preamble.sty`; it needs the Extended MathJax plugin.                                                                  |
+  | Other    | Plain Markdown, a GitHub README, or a chat answer with no macro support: write the expansions from `macros.json` (`\operatorname{E}`, `{\mathrm{T}}`, `𝟙`), following the same rules.            |
 
 If the document defines its own macros that clash (`\E` as something else, `\T` as a temperature), ask before
 replacing them.

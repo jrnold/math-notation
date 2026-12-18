@@ -216,3 +216,65 @@ def test_filter_expansion_reads_whole_control_words():
     assert expand_gfm(r"a \\e b") == r"$`a \\e b`$"
     assert expand_gfm(r"a \\\E b") == r"$`a \\{\operatorname{E}} b`$"
     assert expand_gfm(r"\Ex + \{\e\}") == r"$`\Ex + \{{{\mathrm{e}}}\}`$"
+
+
+# --- install.py --------------------------------------------------------------
+
+sys.path.insert(0, str(TOOL))
+import install  # noqa: E402
+
+EXT_YML = "_extensions/notation/_extension.yml"
+
+
+@pytest.mark.parametrize(
+    ("target", "ml", "expected", "source"),
+    [
+        (
+            "quarto",
+            False,
+            "_extensions/notation/_extension.yml",
+            "_extensions/notation/_extension.yml",
+        ),
+        ("latex", False, "jrnotation.sty", "latex/jrnotation.sty"),
+        ("obsidian", False, "preamble.sty", "obsidian/preamble.sty"),
+        ("obsidian", True, "preamble.sty", "obsidian/preamble-ml.sty"),
+    ],
+)
+def test_install_copies_files(tmp_path, target, ml, expected, source):
+    install.install(target, tmp_path, ml=ml)
+    assert (tmp_path / expected).read_bytes() == (TOOL / source).read_bytes()
+
+
+@pytest.mark.parametrize("target", ["quarto", "latex", "obsidian"])
+def test_install_refuses_overwrite_without_force(tmp_path, target):
+    install.install(target, tmp_path)
+    with pytest.raises(FileExistsError):
+        install.install(target, tmp_path)
+    install.install(target, tmp_path, force=True)
+
+
+def test_install_cli(tmp_path):
+    script = TOOL / "install.py"
+    run = subprocess.run(
+        [sys.executable, script, "latex", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0
+    assert (tmp_path / "jrnotation.sty").exists()
+    again = subprocess.run(
+        [sys.executable, script, "latex", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert again.returncode == 1
+    assert "--force" in again.stderr
+    bad = subprocess.run(
+        [sys.executable, script, "latex", str(tmp_path), "--ml"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad.returncode == 2
