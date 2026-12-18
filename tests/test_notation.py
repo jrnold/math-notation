@@ -1,5 +1,6 @@
 """Tests for the notation macros: generated files, LaTeX package and Pandoc/Quarto filter."""
 
+import importlib.util
 import json
 import re
 import shutil
@@ -220,8 +221,17 @@ def test_filter_expansion_reads_whole_control_words():
 
 # --- install.py --------------------------------------------------------------
 
-sys.path.insert(0, str(TOOL))
-import install  # noqa: E402
+
+def _load_install():
+    spec = importlib.util.spec_from_file_location("notation_install", TOOL / "install.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+install = _load_install()
 
 EXT_YML = "_extensions/notation/_extension.yml"
 
