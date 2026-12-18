@@ -44,6 +44,10 @@ ban-relative-imports = "all"
 docstring-code-format = true
 
 
+[tool.ty.src]
+# eval fixtures are inputs for the agent under test, not project code
+exclude = ["evals/*/fixtures"]
+
 [tool.ty.environment]
 # tests import colorterms.py by adding its directory to sys.path
 extra-paths = ["tools/colorterms"]
@@ -59,3 +63,7 @@ error-on-warning = true
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 xfail_strict = true
 testpaths = ["tests"]
+
+
+[tool.deptry]
+extend_exclude = ["evals/.*/fixtures"]

@@ -1,0 +1,14 @@
+---
+title: "Difference in means"
+filters:
+  - notation
+---
+
+In a completely randomized experiment with $n$ units, $n_1 = \sum_{i=1}^{n} \ind\{W_i = 1\}$ treated, the
+difference in means is
+
+$$
+\hat\tau = \frac{1}{n_1} \sum_{i=1}^{n} W_i Y_i - \frac{1}{n_0} \sum_{i=1}^{n} (1 - W_i) Y_i ,
+$$
+
+an unbiased estimator of $\tau = \E[Y_i(1) - Y_i(0)]$.
