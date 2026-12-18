@@ -1,0 +1,57 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrnotation}[2026/10/28 v0.1 House-style math macros]
+% Generated from _extensions/notation/macros.json by build.py; do not edit.
+% Usage: \usepackage{jrnotation} for the house style; \usepackage[ml]{jrnotation} adds the ML profile.
+\RequirePackage{amsmath}
+% amssymb clashes with unicode-math, which already provides \mathbb; load this package after unicode-math
+\@ifpackageloaded{unicode-math}{}{\RequirePackage{amssymb}}
+\newif\ifjrnotation@ml
+\DeclareOption{ml}{\jrnotation@mltrue}
+\ProcessOptions\relax
+% unicode-math (LuaLaTeX/XeLaTeX, Quarto's PDF default) ignores \boldsymbol; map it to bold italic
+\AtBeginDocument{\ifdefined\symbfit\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\fi}
+% blackboard 1 for \ind: unicode-math has \symbb{1}; otherwise dsfont's \mathds{1}
+\IfPackageLoadedTF{unicode-math}{}{\RequirePackage{dsfont}}
+
+% house: House style: Wikipedia base plus project overrides (candidate-styles.md).
+\newcommand{\E}{\operatorname{E}}  % expectation, square brackets
+\newcommand{\var}{\operatorname{var}}  % variance, lowercase as in Wikipedia
+\newcommand{\cov}{\operatorname{cov}}  % covariance
+\newcommand{\corr}{\operatorname{corr}}  % correlation
+\newcommand{\sd}{\operatorname{sd}}  % standard deviation
+\newcommand{\se}{\operatorname{se}}  % standard error
+\newcommand{\T}{{\mathrm{T}}}  % transpose, upright T (MOS:MATH); never a prime
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}  % upright differential
+\newcommand{\e}{{\mathrm{e}}}  % Euler's number, upright
+\newcommand{\ii}{{\mathrm{i}}}  % imaginary unit, upright, so it never collides with the index i
+\newcommand{\R}{{\mathbb{R}}}  % real numbers
+\newcommand{\Z}{{\mathbb{Z}}}  % integers
+\newcommand{\indep}{\mathrel{\perp\!\!\!\perp}}  % independence
+\newcommand{\ind}{\ifdefined\symbb\symbb{1}\else\mathds{1}\fi}  % indicator, blackboard 1 (decided 2026-10-28); the Unicode character, because \mathbb{1} draws a plain 1 in KaTeX and MathJax 2
+\newcommand{\argmin}{\operatorname*{arg\,min}}  % arg min, limits below in display
+\newcommand{\argmax}{\operatorname*{arg\,max}}  % arg max
+\newcommand{\plim}{\operatorname*{plim}}  % probability limit
+\newcommand{\dto}{\xrightarrow{\mathrm{d}}}  % convergence in distribution
+\newcommand{\pto}{\xrightarrow{\mathrm{p}}}  % convergence in probability
+\newcommand{\diag}{\operatorname{diag}}  % diagonal matrix
+\newcommand{\tr}{\operatorname{tr}}  % trace
+\newcommand{\rank}{\operatorname{rank}}  % rank
+\newcommand{\iid}{\overset{\text{iid}}{\sim}}  % independent and identically distributed
+\newcommand{\Normal}{\operatorname{Normal}}  % distribution names are roman (Bayesian rules)
+\newcommand{\Bernoulli}{\operatorname{Bernoulli}}
+\newcommand{\Binomial}{\operatorname{Binomial}}
+\newcommand{\Poisson}{\operatorname{Poisson}}
+\newcommand{\Uniform}{\operatorname{Uniform}}
+\newcommand{\rep}{{\mathrm{rep}}}  % replicated data; predictive draws never use a tilde
+\newcommand{\new}{{\mathrm{new}}}  % new observation
+
+% ml: ML profile, layered on the house style: Murphy's N examples and D features, dataset \D. Letters N and D need no macros.
+\ifjrnotation@ml
+  \newcommand{\D}{{\mathcal{D}}}  % dataset (calligraphic, distinct from the feature count D)
+  \newcommand{\KL}{\operatorname{KL}}  % Kullback-Leibler divergence
+  \newcommand{\softmax}{\operatorname{softmax}}
+  \newcommand{\sigmoid}{\operatorname{sigmoid}}  % or the Greek sigma, if defined once
+  \newcommand{\relu}{\operatorname{ReLU}}
+\fi
+
+\endinput

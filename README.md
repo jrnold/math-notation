@@ -21,6 +21,16 @@ Moved here 2026-10-28 from two earlier private repos; both histories are merged 
 
 For development, load it from a checkout: `claude --plugin-dir ~/code/math-notation`.
 
+### Other agents
+
+The two skills don't depend on Claude Code. Each skill folder is self-contained: its `SKILL.md`, its rules in
+`references/`, and its tools in `scripts/`, with paths relative to the folder. Copy `skills/notation` or
+`skills/color-equations` into any agent's skills folder that reads the Agent Skills format. The scripts need
+Python 3.10+; `colorterms.py` also needs `uv`.
+
+The copies in `skills/*/references` and `skills/*/scripts` are generated: edit `references/` and `tools/`, then run
+`python3 tools/sync_skills.py`. A prek hook (`sync_skills.py --check`) fails on a stale copy.
+
   | Component                                         | What it does                                                                                                                                                                                    |
   | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `docs/notes/`                                     | Research and decisions: `notation-survey.md` (sources), `candidate-styles.md` (the styles and every decision), `color-equations.md` (color-coding research).                                    |
@@ -91,13 +101,15 @@ and pdflatex tests run only locally. A pre-commit hook runs `build.py --check` w
   | both            | a colored equation in a house-notation document (`both-skills`)                                                                                                                                                                                                                                                                                                                                                   |
 
 ```bash
-claude plugin eval . --scaffold --keep-temp --allow-tools Bash Write Edit --model claude-sonnet-5-5
+claude plugin eval . --scaffold --keep-temp --allow-tools Bash Write Edit --model claude-sonnet-5-5 \
+  --judge-model sonnet
 ```
 
 `--scaffold` is required: each case's `scaffold.sh` copies its `fixtures/` into the run's workspace and warms
 uv's cache with `colorterms.py`'s dependencies, because the run's sandbox has no network. Add `--runs 1` for a
 quick pass, or `--ablation none` to skip the no-plugin baseline arm. Results go to `evals/results/` (ignored).
-`--keep-temp` keeps each run's workspace and `trace.jsonl` (under the system temp folder, read-only); without
+`--judge-model sonnet` grades the rubrics with Sonnet: Haiku, the default, failed correct answers on the
+multi-item rubrics. `--keep-temp` keeps each run's workspace and `trace.jsonl` (under the system temp folder, read-only); without
 it the traces are deleted when the run ends, and a failing grader can't be traced back to what the agent did.
 
 ## Lint

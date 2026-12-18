@@ -288,3 +288,55 @@ def test_install_cli(tmp_path):
         check=False,
     )
     assert bad.returncode == 2
+
+
+# --- sync_skills.py ------------------------------------------------------------
+
+
+def _load_sync():
+    spec = importlib.util.spec_from_file_location("sync_skills", ROOT / "tools" / "sync_skills.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+sync_skills = _load_sync()
+
+
+def test_skill_copies_are_in_sync():
+    assert sync_skills.problems() == []
+
+
+def test_skills_have_no_plugin_only_paths():
+    for skill in (ROOT / "skills").glob("*/SKILL.md"):
+        assert "CLAUDE_PLUGIN_ROOT" not in skill.read_text(), skill
+
+
+def test_skill_paths_exist():
+    # every `references/...` or `scripts/...` path a SKILL.md names is in that skill's folder
+    for skill in (ROOT / "skills").glob("*/SKILL.md"):
+        for rel in re.findall(
+            r"`(?:<this skill's folder>/)?((?:references|scripts)/[\w./-]+)", skill.read_text()
+        ):
+            assert (skill.parent / rel).exists(), f"{skill.parent.name}: {rel}"
+
+
+def test_sync_check_reports_stale_copy(tmp_path, monkeypatch):
+    root = tmp_path
+    (root / "references").mkdir()
+    (root / "references" / "r.md").write_text("one")
+    (root / "skills" / "s" / "references").mkdir(parents=True)
+    (root / "skills" / "s" / "references" / "r.md").write_text("two")
+    (root / "skills" / "s" / "references" / "old.md").write_text("x")
+    monkeypatch.setattr(sync_skills, "ROOT", root)
+    monkeypatch.setattr(
+        sync_skills, "COPIES", {"skills/s": [("references/r.md", "references/r.md")]}
+    )
+    found = sync_skills.problems()
+    assert any(f.startswith("stale skills/s/references/r.md") for f in found)
+    assert any(f.startswith("extra skills/s/references/old.md") for f in found)
+    sync_skills.sync()
+    assert sync_skills.problems() == []
+    assert (root / "skills" / "s" / "references" / "r.md").read_text() == "one"

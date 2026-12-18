@@ -139,6 +139,12 @@ repos:
         language: system
         files: ^tools/notation/
         pass_filenames: false
+      - id: skills-sync-check
+        name: skill copies match references/ and tools/ (sync_skills.py --check)
+        entry: python3 tools/sync_skills.py --check
+        language: system
+        files: ^(references|tools|skills)/
+        pass_filenames: false
       - id: pytest
         name: pytest
         entry: uv run --frozen pytest -q

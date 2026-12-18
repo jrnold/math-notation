@@ -1,7 +1,8 @@
 # Color-coded equations: rules
 
 Evidence grades follow the tech-writing house style: **E** empirical, **C** consensus or a standard, **P** Jeff's
-preference. Research and sources: `docs/notes/color-equations.md` in this repo.
+preference. Research and sources: `docs/notes/color-equations.md` in the jrnold/math-notation
+repository.
 
 ## When to use color
 
@@ -33,8 +34,8 @@ names each one in the same color.
   | purple    | `#A23F80`       | `#E08FC0`     |
 
 All four pass 4.5:1 contrast on their background, and every pair stays distinct under protanopia,
-deuteranopia and tritanopia. A fifth color could not be added without a collision. Source of truth:
-`tools/colorterms/_extensions/colorterms/palette.json`.
+deuteranopia and tritanopia. A fifth color could not be added without a collision. The palette file is
+`scripts/_extensions/colorterms/palette.json` in the skill's folder.
 
 ## Review checklist
 
